@@ -5,8 +5,9 @@ import json
 from dataclasses import dataclass
 
 import numpy as np
+import requests
 
-from .volume import DATA
+from .volume import BUCKET, DATA
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,13 @@ PAIRS = {p.scroll: p for p in [
 
 
 def _samples():
-    return json.loads((DATA / "metadata.json").read_text(encoding="utf-8"))["samples"]
+    f = DATA / "metadata.json"  # the bucket's catalogue of scans
+    if not f.exists():
+        r = requests.get(f"{BUCKET}/metadata.json", timeout=120)
+        r.raise_for_status()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(r.content)
+    return json.loads(f.read_text(encoding="utf-8"))["samples"]
 
 
 def volume_path(scroll, vid):

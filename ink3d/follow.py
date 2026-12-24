@@ -17,7 +17,7 @@ from .reader import LAYERS, normalise
 SIDE = 256       # crop and in-plane window, voxels
 CELL = 16        # spacing of the surface's control points
 REACH = 32       # depths read on either side of the middle
-STEP = 8         # spacing of those depths
+STEP = 4         # spacing of those depths
 EVERY = 64       # spacing of the crops: with REACH 32 they leave no gap
 DEEP = 48        # half depth of the turned window
 
@@ -59,6 +59,12 @@ class Follower:
         a = torch.cat([i[:-1].ravel(), i[:, :-1].ravel()])
         b = torch.cat([i[1:].ravel(), i[:, 1:].ravel()])
         self.edges, self.down = (a, b), (n - 1) * n  # first the edges along the first axis, then along the second
+        k = torch.arange(len(a), device=device)
+        self.diff = torch.zeros(len(a), n * n, device=device)
+        self.diff[k, b], self.diff[k, a] = 1.0, -1.0
+        four = torch.zeros(n * n, device=device)  # the four middle points average zero
+        four[[n // 2 * n + n // 2 - i - j for i in (0, 1) for j in (0, n)]] = 1.0
+        self.pin = four[:, None] * four
         c = (torch.arange(n, device=device) + 0.5) * CELL - 0.5
         self.ctrl = torch.stack(torch.meshgrid(c, c, indexing="ij"), -1)
         r = [torch.arange(k, device=device, dtype=torch.float32) for k in (2 * DEEP, SIDE, SIDE)]
@@ -99,17 +105,13 @@ class Follower:
             s, k = (s[:2] / s[2]).flatten(1), s[2].ravel()
             e = torch.cat([(s[0, a] + s[0, b])[:self.down], (s[1, a] + s[1, b])[self.down:]]) / 2 * CELL
             q = (k[a] * k[b]).sqrt()
-            m = torch.zeros(self.n ** 2, self.n ** 2, device=w.device)
-            m.index_put_((a, a), q, accumulate=True); m.index_put_((b, b), q, accumulate=True)
-            m.index_put_((a, b), -q, accumulate=True); m.index_put_((b, a), -q, accumulate=True)
-            r = torch.zeros(self.n ** 2, device=w.device).index_add_(0, b, q * e).index_add_(0, a, -q * e)
-            c = [self.n // 2 * self.n + self.n // 2 - i - j for i in (0, 1) for j in (0, self.n)]  # the four middle points average zero
-            m[torch.tensor(c)[:, None], torch.tensor(c)] += 1.0
+            m = self.diff.T @ (self.diff * q[:, None]) + self.pin
+            r = self.diff.T @ (q * e)
             h = torch.linalg.solve(m, r).clamp(-DEEP + 10, DEEP - 10)
         return h.view(self.n, self.n)
 
     @torch.no_grad()
-    def __call__(self, x, reader, inward=None, batch=13, curve=True):
+    def __call__(self, x, reader, inward=None, batch=17, curve=True):
         """x: crop, SIDE^3 grey levels. inward: rough direction to the scroll's centre (z, y, x).
 
         Returns logits (depths, SIDE, SIDE), and what is needed to place them: the frame and the height map.
