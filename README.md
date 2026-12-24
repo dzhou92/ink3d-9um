@@ -127,4 +127,4 @@ These attempts are kept in `earlier/`. None of them is part of the method.
 - reader-v3 weights: Domenico Russo, MIT. Downloaded, not copied here.
 - Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
   `figures/` is made from them and is shared under CC BY-NC 4.0 too.
-- Most of the code and text was written by an AI model (Claude, by Anthropic), directed and reviewed by the author.
+- Most of the code and text was written by an AI model (Claude, by Anthropic), directed by the author.
