@@ -1,4 +1,4 @@
-"""Read a prepared sheet with a model trained on turned windows.  python scripts/predict_sheet_flat.py SHEET MODEL NAME
+"""Read a prepared sheet with a model trained on turned windows.  python earlier/predict_sheet_flat.py SHEET MODEL NAME
 
 Windows are placed on a regular 3D grid and turned by the papyrus direction measured in the scan, as they would be with no
 traced sheet. The sheet only says which windows to compute and where to read the 3D result for scoring.

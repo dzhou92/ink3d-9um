@@ -1,13 +1,13 @@
 """Reference: the organisers' 2.4 um model on the real 2.4 um scan, at the same human scribbles.
 
-Shows that the baseline code here is right, and how much a fine scan still buys.  python scripts/evaluate_fine.py SCROLL [MAX_SCRIBBLES]
+Shows that the baseline code here is right, and how much a fine scan still buys.  python earlier/evaluate_fine.py SCROLL [MAX_SCRIBBLES]
 """
 import sys, time
 import numpy as np, torch
 from ink3d.volume import DATA, Volume
 from ink3d.scrolls import PAIRS, volume_path
 from ink3d.labels import load_rows
-sys.path.insert(0, "third_party/stos"); sys.path.insert(0, "scripts")
+sys.path.insert(0, "third_party/stos"); sys.path.insert(0, "earlier")
 from model import load_checkpoint, ink_logits, sample_field
 s = sys.argv[1]; cap = int(sys.argv[2]) if len(sys.argv) > 2 else 60; t0 = time.time()
 net, _ = load_checkpoint(DATA / "stos-25.57m-linear-fs4.pt", device="cuda"); net.eval()

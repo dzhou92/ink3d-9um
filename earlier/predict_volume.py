@@ -1,6 +1,6 @@
 """Ink probability for a box of a public 8-9 um scan, written as OME-Zarr that lines up with the scan.
 
-    python scripts/predict_volume.py SCAN OUT.zarr --model MODEL.pt --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366
+    python earlier/predict_volume.py SCAN OUT.zarr --model MODEL.pt --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366
 
 SCAN: path of the scan inside the open data bucket. The box is in level-0 voxels and is widened to whole 128-voxel chunks.
 Only voxels inside the box, and a margin of a third of a window or more round each chunk, are ever read: nothing else influences the result.

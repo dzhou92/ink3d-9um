@@ -15,7 +15,7 @@ from torch.nn import functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "third_party" / "stos"))
 from model import config_from_settings, ink_logits, load_checkpoint, stos  # noqa: E402
 
-REF_MEAN, REF_STD = 0.288, 0.167  # measured on the fine training scan by scripts/measure_grey.py
+REF_MEAN, REF_STD = 0.288, 0.167  # measured on the fine training scan by earlier/measure_grey.py
 
 
 class CoarseInk(nn.Module):

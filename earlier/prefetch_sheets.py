@@ -1,4 +1,4 @@
-"""Download the scan chunks round the labelled tiles.  python scripts/prefetch_sheets.py [SCROLL:hand|taught ...]"""
+"""Download the scan chunks round the labelled tiles.  python earlier/prefetch_sheets.py [SCROLL:hand|taught ...]"""
 import sys, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np

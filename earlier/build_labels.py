@@ -3,7 +3,7 @@
 Native pairs (a real 8-9 um scan exists): published transform, then a measured local shift per 64-voxel block.
 Other scrolls: the fine scan pooled 4x (level 2) stands in for a coarse scan.
 
-    python scripts/build_labels.py PHerc0139 PART PARTS
+    python earlier/build_labels.py PHerc0139 PART PARTS
 """
 import sys, time
 import numpy as np

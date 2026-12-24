@@ -1,6 +1,6 @@
 """Train on hand-labelled sheets and 3D ink scribbles together.
 
-    python scripts/train_sheets.py RUN --init runs/ft1/last.pt|stos|none --side 32 --steps 12000 [--resume]
+    python earlier/train_sheets.py RUN --init runs/ft1/last.pt|stos|none --side 32 --steps 12000 [--resume]
 A sheet label is compared with the strongest ink the 3D output shows within 4 voxels of the sheet (a smooth maximum).
 Models are compared on the sheets of two scrolls that are not trained on here; PHerc. 0841 is never read.
 """

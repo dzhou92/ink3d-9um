@@ -102,7 +102,7 @@ class TaughtSheet(LabelledSheet):
 
     def __init__(self, scroll, folder):
         self._mesh(scroll, folder)
-        r = np.load(DATA / "taught" / f"{folder}.npy")  # scripts/fetch_taught.py
+        r = np.load(DATA / "taught" / f"{folder}.npy")  # earlier/fetch_taught.py
         ink = r > 0.5 * 255
         self.label = np.where(ink, 1, np.where((r > 0) & (r < 0.25 * 255), 0, -1)).astype(np.int8)
         B = 128

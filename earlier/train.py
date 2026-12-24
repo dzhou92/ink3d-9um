@@ -1,4 +1,4 @@
-"""Train the coarse-scan 3D ink model.  python scripts/train.py RUN --steps 10000"""
+"""Train the coarse-scan 3D ink model.  python earlier/train.py RUN --steps 10000"""
 import argparse, copy, json, queue, threading, time
 from pathlib import Path
 import numpy as np, torch

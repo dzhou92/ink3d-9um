@@ -1,60 +1,89 @@
 # ink3d-9um
 
-Finding ink directly in native 8-9 µm 3D scans of Herculaneum scrolls, one ink value per voxel, without a traced sheet.
+3D ink for native 8-9 µm scans of the Herculaneum scrolls, straight from a 2.4 mm cube of the scan. No traced sheet needed.
 
-The open 3D ink model reads 2.4 µm scans, while most of the unread scrolls were scanned at 8.64-9.37 µm. This repository
-has the pieces to work at that size: labels carried onto the coarse scans with measured accuracy, a trainer, a compact 3D
-network, and a test on a scroll that no compared model was trained on.
+The open 3D ink model was made for 2.4 µm scans, while most unread scrolls were scanned at 8.64-9.37 µm. The best readers
+at that size are 2D: somebody must first trace a sheet of papyrus for them. This method lets such a 2D reader work inside
+the raw scan:
+
+1. **Direction.** In a crop of 256³ voxels, measure which way the papyrus faces (structure tensor).
+2. **Follow.** Fit a curved surface through the middle of the crop that runs along the layers.
+3. **Flatten.** Resample the crop along that surface, so the layers lie flat.
+4. **Read.** Run the public 2D reader [reader-v3](https://github.com/DomRusso2/reader-v3) at 13 depths, 4 voxels apart.
+   Every depth is a parallel surface, so the result is ink in 3D.
+5. **Blend** the overlapping crops into one volume that lines up with the scan.
+
+Nothing is trained here: the reading skill is reader-v3's, by Domenico Russo (MIT). What is new is steps 1-3 and 5, which
+free it from the traced sheet. The same settings are used for every scroll. The only thing used from outside a crop is a
+rough centre line of the scroll, to tell the inner face of the papyrus from the outer one.
 
 <!-- RESULTS -->
 
-## The test
+## Run it
+
+Python 3.11 to 3.13 and an NVIDIA card. Scans are read piece by piece from the open data bucket, and the reader's weights
+(138 MB) are downloaded once and checked.
+
+```
+uv sync
+export INK3D_DATA=/path/to/cache PYTHONPATH=.
+python scripts/predict_volume_follow.py SCAN OUT.zarr --um 9.366 --box Z0 Z1 Y0 Y1 X0 X1
+```
+
+`SCAN` is the path of a scan in the bucket, for example `PHerc0841/volumes/20250821151531-9.366um-1.2m-113keV-masked.zarr`.
+The box is in full-size voxels; give the whole y and x range for a z-range of a whole scroll. The output is OME-Zarr on the
+scan's own grid: 0 is no papyrus, 1-255 an ink score from 0 to 1 (a ranking, not a probability). It can be interrupted and
+started again. `--centre` takes an umbilicus file; without it the middle of the scan's papyrus mask is used.
+
+Suggested slab for looking at it: 4 voxels either side of the sheet, highest value.
+
+To repeat the test: `fetch_sheets.py`, `prepare_sheet.py s1 20260220213127-w00` (s2 `20260221022814-auto_grown_20260220174252405`,
+s3 `20260220214732-auto_grown_20260220144552896`), `predict_sheet_follow.py s1 follow`, then
+`score_sheet.py s1 pub_reader-v3 follow`. `check_reader.py` compares the rebuilt network with the published map.
+
+## How the test works
 
 PHerc. 0841 is the scroll the community keeps for validation. The organisers traced three pieces of it (`s1`, `s2`, `s3`
 here; s1 and s3 share 7% of their papyrus) on the 9.37 µm scan and marked letters by hand.
 
 - A pixel's reading is the smooth maximum of a model's logits within 4 voxels (37 µm) of the sheet.
 - AUC is over all hand-marked pixels: 0.5 is guessing, 1 is perfect. Intervals are 95%, from resampling 0.6 mm squares.
-- The traced sheet is used only to compare with the 2D hand marks. The 3D models never see it.
-- The 2D readers (ink9um, reader-v3, reader-v4, argus-v3) are the organisers' published maps, scored on the same pixels.
-  They are given the traced sheet as input, which makes their task easier. They are shown as the level to reach.
-- `scripts/control_fine.py` runs the open 2.4 µm model on the real 2.4 µm scan of one part of s1.
+- For the 3D methods the traced sheet only decides which crops to compute and where to look the result up. The crops lie on
+  a fixed grid, 48 voxels apart, and are not centred on the sheet.
+- The 2D readers' numbers are the organisers' published maps, scored on the same pixels. They had the traced sheet as input.
+
+## Limits
+
+- It inherits reader-v3's limits: where reader-v3 is blind with a perfect sheet, this is blind too.
+- It reads whatever layer passes through each depth. Where layers cross, tear or fold inside 2.4 mm, the fitted surface is wrong.
+- The scores say how well ink is ranked against blank papyrus on known text. They do not prove text anywhere new.
 
 ## What did not work
 
-- **Retraining the open 2.4 µm model on coarse scans** (`ft1`: scans enlarged 4x, 0.3 mm windows, 3D scribble labels)
-  reached AUC 0.886 on a held-back slab of a training scroll and only 0.54-0.57 on PHerc. 0841. A held-back slab of a
-  familiar scroll says little about a new one.
+These attempts are kept in `earlier/`. None of them is part of the method.
+
+- **Retraining the open 2.4 µm model on coarse scans** (scans enlarged 4x, 0.3 mm windows, 3D scribble labels) reached AUC
+  0.886 on a held-back slab of a training scroll and only 0.54-0.57 on PHerc. 0841. A held-back slab of a familiar scroll
+  says little about a new one.
+- **Training a 3D network from scratch** on hand-labelled sheets and on sheets labelled by a 2.4 µm reading stayed near guessing on cubes cut along the scan's own
+  axes (validation AUC 0.53-0.55). On cubes turned so that the papyrus lies flat the same network did better, 0.59 after
+  2,000 steps and 0.63 after 6,000, when it was stopped for the method above.
 - **Trusting the canvas ratio of two copies of a sheet.** Mesh points are cell centres, so labels drawn on the fine canvas
-  land 6-7 coarse pixels off. `ink3d/surface.py` fits the two meshes in space instead. Two published readings of the same
-  sheet show the same offset.
+  land 6-7 coarse pixels off. `ink3d/surface.py` fits the two meshes in space instead.
 
-## Run it
+## Data used
 
-Python 3.11 to 3.13 and an NVIDIA card (16 GB for training). Scans are read chunk by chunk from the open data bucket.
-
-```
-uv sync
-export INK3D_DATA=/path/to/cache PYTHONPATH=.
-
-# ink probability for any box of an open 8-9 µm scan, as OME-Zarr lined up with the scan
-python scripts/predict_volume.py SCAN_PATH out.zarr --model MODEL.pt --window 96 --um 9.366 --box Z0 Z1 Y0 Y1 X0 X1
-```
-
-To repeat the test: `fetch_sheets.py`, `prepare_sheet.py s1 20260220213127-w00` (then s2, s3), `predict_sheet.py s1 MODEL.pt
-NAME 96`, `score_sheet.py s1 NAME pub_reader-v3`.
-To repeat the training: `build_labels.py`, `build_labels_pooled.py`, `list_sheets.py`, `fetch_training_sheets.py`,
-`fetch_taught.py`, `prefetch_sheets.py`, `train_sheets.py`.
-
-## Training data
-
-<!-- DATA -->
-
-Never read during training or model choice: PHerc. 0841, and every 2027 Grand Prize scroll.
+- Training: none by us. reader-v3 was trained by its author; see its page for the data. It did not see PHerc. 0841 or
+  PHerc. 1447, and the 3D ink prize rules list it as allowed.
+- Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841. s2 and s3 were read afterwards.
+- The attempts in `earlier/` trained on PHerc. 0139, 0814, 0009B, 0500P2, 0343P, 1667 and Paris 4, never on a 2027 Grand
+  Prize scroll.
 
 ## Credits and licences
 
-- Code: MIT. `third_party/stos` is the organisers' network code (MIT, ScrollPrize/villa).
-- Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. They are not copied here.
-- `figures/` and the model weights are made from that data and are shared under CC BY-NC 4.0 too.
+- Code: MIT. `ink3d/reader.py` follows the organisers' network code (MIT, ScrollPrize/villa, licence in
+  `third_party/koine_machines`). `third_party/stos` is their 3D ink network (MIT).
+- reader-v3 weights: Domenico Russo, MIT. Downloaded, not copied here.
+- Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
+  `figures/` is made from them and is shared under CC BY-NC 4.0 too.
 - Most of the code and text was written by an AI model (Claude, by Anthropic), directed and reviewed by the author.

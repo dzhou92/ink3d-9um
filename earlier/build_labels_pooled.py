@@ -1,6 +1,6 @@
 """Ink labels of a scroll without a native coarse scan, on level 2 (4x pooled) of its fine scan. Scribble by scribble.
 
-    python scripts/build_labels_pooled.py PHerc1667 PART PARTS
+    python earlier/build_labels_pooled.py PHerc1667 PART PARTS
 """
 import sys, time
 import numpy as np

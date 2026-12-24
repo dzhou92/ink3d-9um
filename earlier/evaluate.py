@@ -1,6 +1,6 @@
 """Score 3D ink models on human ink scribbles, on the native coarse scan of scrolls.
 
-    python scripts/evaluate.py SCROLL MODEL [--z LO HI]
+    python earlier/evaluate.py SCROLL MODEL [--z LO HI]
 MODEL: path to our checkpoint, `stos-up` (organisers' 2.4 um model on the coarse scan, upsampled 4x and
 matched to fine-scan grey levels, as their announcement suggests), or `stos-fine` (same model on the real fine scan).
 Writes per-voxel logits to $INK3D_DATA/eval/ so models are compared on exactly the same voxels.
@@ -43,7 +43,7 @@ if a.model == "stos-up":
 
 if a.model == "stos-fine":
     p = PAIRS[a.scroll]; m = published_transform(a.scroll, p.fine, p.coarse); fine = Volume(volume_path(a.scroll, p.fine), 0)
-    raise SystemExit("stos-fine is scored by scripts/evaluate_fine.py")
+    raise SystemExit("stos-fine is scored by earlier/evaluate_fine.py")
 
 if not a.model.startswith("stos"):
     ck = torch.load(a.model, map_location="cpu", weights_only=True); print("checkpoint step", ck["step"])
