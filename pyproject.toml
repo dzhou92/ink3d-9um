@@ -1,0 +1,17 @@
+[project]
+name = "ink3d-9um"
+version = "0.1.0"
+description = "3D ink detection for native 8-9 um scans of the Herculaneum scrolls"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+dependencies = [
+  "torch>=2.7", "numpy", "scipy", "numcodecs", "requests", "pyarrow", "tifffile", "pillow",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
