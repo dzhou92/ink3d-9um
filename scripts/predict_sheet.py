@@ -13,7 +13,7 @@ from ink3d.data import RamCache, Labels
 from ink3d.volume import DATA, Volume
 from ink3d.scrolls import PAIRS, volume_path
 from ink3d.transfer import from_stos, load
-sheet, model, name = sys.argv[1:4]; t0 = time.time(); W = int(sys.argv[4]) if len(sys.argv) > 4 else 32; C = W // 2
+sheet, model, name = sys.argv[1:4]; t0 = time.time(); torch.cuda.set_per_process_memory_fraction(0.4); W = int(sys.argv[4]) if len(sys.argv) > 4 else 32; C = W // 2
 s = np.load(DATA / "sheets" / f"{sheet}.npz"); scroll = str(s["scroll"]); vol = RamCache(volume_path(scroll, PAIRS[scroll].coarse), 0, 3.0)
 pos, nor = s["pos"], s["normal"]; D = np.arange(-4, 5)
 lut = None

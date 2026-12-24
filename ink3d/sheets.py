@@ -16,18 +16,32 @@ from .data import POOLED, coarse_volume
 from .scrolls import PAIRS, apply, published_transform
 from .volume import DATA
 
-TRAIN = ("PHerc0139", "PHerc1667", "PHercParis4")
-CHOOSE = ("PHerc0814", "PHerc0009B", "PHerc0500P2")  # only used to choose between models
+# (scroll, how its sheets are labelled): share of the training crops
+TRAIN = {("PHerc0139", "taught"): 0.2, ("PHerc0009B", "taught"): 0.2, ("PHerc0500P2", "taught"): 0.2, ("PHerc0139", "hand"): 0.14,
+         ("PHerc1667", "hand"): 0.09, ("PHercParis4", "hand"): 0.09, ("PHerc0009B", "hand"): 0.04, ("PHerc0500P2", "hand"): 0.04}
+CHOOSE = {("PHerc0814", "hand"): 1, ("PHerc0343P", "taught"): 1}  # scrolls only used to choose between models
 KEEP = {"PHerc1667": 0.6, "PHercParis4": 0.25}  # share of labelled tiles used, to keep the download small
 TILE, GRID = 64, 20
 
 
-def listing(scrolls):
-    return [(s, seg) for s, seg, *_ in json.load(open(DATA / "labelled_segments.json")) if s in scrolls]
+def sheets(scroll, how):
+    if how == "hand":
+        return [LabelledSheet(s, g) for s, g, *_ in json.load(open(DATA / "labelled_segments.json")) if s == scroll]
+    a = [TaughtSheet(s, g) for s, g, *_ in json.load(open(DATA / "all_segments.json")) if s == scroll and (DATA / "taught" / f"{g}.npy").exists()]
+    return [s for s in a if len(s.with_ink)]
 
 
 class LabelledSheet:
+    """A sheet with the organisers' hand labels."""
+
     def __init__(self, scroll, folder):
+        d, fine = self._mesh(scroll, folder)
+        lab = next((d / "ink-labels").glob(f"*{fine}/*"))
+        ink, sup = (zarr.open_array(lab / f"{k}.zarr" / "2", mode="r")[:] > 0 for k in ("inklabels", "supervision"))
+        self.label = np.where(sup, ink, -1).astype(np.int8)  # one pixel is about one coarse voxel
+        self._tiles(ink & sup, sup, KEEP.get(scroll, 1))
+
+    def _mesh(self, scroll, folder):
         self.scroll, d = scroll, DATA / "segments" / folder
         fine = PAIRS[scroll].fine if scroll in PAIRS else POOLED[scroll]
         m = next(p for p in (d / "mesh").glob(f"*-on-{fine}-*.tifxyz") if "-t2" not in p.name)
@@ -37,13 +51,13 @@ class LabelledSheet:
         self.pos = g.astype(np.float32)
         n = np.cross(np.gradient(g, axis=0), np.gradient(g, axis=1))
         self.nor = (n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)).astype(np.float32)
-        lab = next((d / "ink-labels").glob(f"*{fine}/*"))
-        ink, sup = (zarr.open_array(lab / f"{k}.zarr" / "2", mode="r")[:] > 0 for k in ("inklabels", "supervision"))
-        self.label = np.where(sup, ink, -1).astype(np.int8)  # one pixel is about one coarse voxel
+        return d, fine
+
+    def _tiles(self, ink, sup, keep):
         h, w = (n // TILE for n in ink.shape)
         t = lambda a: a[:h * TILE, :w * TILE].reshape(h, TILE, w, TILE).sum((1, 3))
-        s, i = t(sup), t(ink & sup)
-        k = (s > TILE * TILE // 8) & (np.random.default_rng([h, w]).random((h, w)) < KEEP.get(scroll, 1))
+        s, i = t(sup), t(ink)
+        k = (s > TILE * TILE // 8) & (np.random.default_rng([h, w]).random((h, w)) < keep)
         self.with_ink, self.blank = np.argwhere(k & (i > 200)), np.argwhere(k & (i <= 200))
         self.weight = int(k.sum())
 
@@ -81,5 +95,26 @@ class LabelledSheet:
         raise RuntimeError(f"no usable crop on {self.scroll}")
 
 
-def volumes(scrolls, ram_gb):
-    return {s: coarse_volume(s, ram_gb) for s in scrolls}
+class TaughtSheet(LabelledSheet):
+    """A sheet labelled by the organisers' reading of the sharp 2.4 um scan: clear ink, clear blank, the rest ignored."""
+
+    BLOCKS = 40  # areas of 128 x 128 pixels kept per sheet, to limit the download
+
+    def __init__(self, scroll, folder):
+        self._mesh(scroll, folder)
+        r = np.load(DATA / "taught" / f"{folder}.npy")  # scripts/fetch_taught.py
+        ink = r > 0.5 * 255
+        self.label = np.where(ink, 1, np.where((r > 0) & (r < 0.25 * 255), 0, -1)).astype(np.int8)
+        B = 128
+        h, w = (n // B for n in r.shape)
+        t = lambda a: a[:h * B, :w * B].reshape(h, B, w, B).mean((1, 3))
+        full, share = t(r > 0) > 0.95, t(ink)
+        rng = np.random.default_rng([h, w])
+        some, none = np.argwhere(full & (share > 0.08) & (share < 0.6)), np.argwhere(full & (share < 0.02))
+        n = min(len(some), self.BLOCKS * 3 // 4)
+        keep = np.zeros((h, w), bool)
+        for c, m in ((some, n), (none, min(len(none), max(n // 3, 1)))):
+            keep[tuple(c[rng.permutation(len(c))[:m]].T)] = True
+        k = np.zeros(r.shape, bool)
+        k[:h * B, :w * B] = keep.repeat(B, 0).repeat(B, 1)
+        self._tiles(ink & k, (self.label >= 0) & k, 1)

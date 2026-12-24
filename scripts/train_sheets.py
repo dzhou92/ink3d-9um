@@ -2,7 +2,7 @@
 
     python scripts/train_sheets.py RUN --init runs/ft1/last.pt|stos|none --side 32 --steps 12000 [--resume]
 A sheet label is compared with the strongest ink the 3D output shows within 4 voxels of the sheet (a smooth maximum).
-Models are compared on the sheets of three scrolls that are not trained on here; PHerc. 0841 is never read.
+Models are compared on the sheets of two scrolls that are not trained on here; PHerc. 0841 is never read.
 """
 import argparse, copy, json, math, queue, threading, time
 from pathlib import Path
@@ -11,7 +11,7 @@ from torch.nn import functional as F
 from ink3d.augment import grey, orientation, turn, turn_points
 from ink3d.data import Labels, coarse_volume, crop
 from ink3d.model import InkNet, standardize
-from ink3d.sheets import CHOOSE, TRAIN, LabelledSheet, listing
+from ink3d.sheets import CHOOSE, TRAIN, sheets
 from ink3d.volume import DATA
 
 a = argparse.ArgumentParser(); a.add_argument("run"); a.add_argument("--init", default="none"); a.add_argument("--steps", type=int, default=12000)
@@ -20,12 +20,11 @@ a.add_argument("--lr", type=float, default=1e-4); a.add_argument("--seed", type=
 torch.manual_seed(a.seed); torch.backends.cudnn.benchmark = True; torch.backends.cuda.matmul.allow_tf32 = True
 out = Path("runs") / a.run; out.mkdir(parents=True, exist_ok=True); json.dump(vars(a), open(out / "args.json", "w"), indent=1)
 S, N = a.side, a.side * 3 // 4; D = torch.arange(-4, 5, device="cuda").float()
-vols = {s: coarse_volume(s, 1.2) for s in TRAIN + CHOOSE}
-SH = {s: [LabelledSheet(s, f) for _, f in listing((s,))] for s in TRAIN + CHOOSE}
-share = {"PHerc0139": 0.5, "PHerc1667": 0.25, "PHercParis4": 0.25}  # half on the native coarse scan
+ALL = list(TRAIN) + list(CHOOSE); vols = {s: coarse_volume(s, 1.0) for s in {k[0] for k in ALL}}
+SH = {k: sheets(*k) for k in ALL}; KEYS = list(TRAIN); PR = np.array(list(TRAIN.values())) / sum(TRAIN.values())
 W = {s: np.array([k.weight for k in SH[s]], float) ** 0.5 for s in TRAIN}; W = {s: w / w.sum() for s, w in W.items()}
-lab = {s: Labels(s) for s in TRAIN}
-print({s: (len(SH[s]), sum(k.weight for k in SH[s])) for s in SH}, "(sheets, tiles)", flush=True)
+SCRIB = ("PHerc0139", "PHerc1667", "PHercParis4", "PHerc0009B", "PHerc0500P2"); lab = {s: Labels(s) for s in SCRIB}
+print({f"{s} {h}": (len(v), sum(k.weight for k in v)) for (s, h), v in SH.items()}, "(sheets, tiles)", flush=True)
 qs, qv, stop, errs = queue.Queue(48), queue.Queue(24), threading.Event(), []
 def put(q, v):
     while not stop.is_set():
@@ -35,9 +34,8 @@ def worker(k):
     rng = np.random.default_rng([a.seed, k, int(time.time()) if a.resume else 0])
     try:
         while not stop.is_set():
-            s = TRAIN[rng.choice(3, p=[share[t] for t in TRAIN])]
-            if a.voxels and k % 4 == 0: put(qv, crop(vols[s], lab[s], rng, S, rng.random() < 0.5))
-            else: put(qs, SH[s][rng.choice(len(SH[s]), p=W[s])].crop(vols[s], rng, S, N))
+            if a.voxels and k % 4 == 0: s = SCRIB[rng.choice(5, p=[0.4, 0.2, 0.2, 0.1, 0.1])]; put(qv, crop(vols[s], lab[s], rng, S, rng.random() < 0.5))
+            else: s = KEYS[rng.choice(len(KEYS), p=PR)]; put(qs, SH[s][rng.choice(len(SH[s]), p=W[s])].crop(vols[s[0]], rng, S, N))
     except BaseException as e: errs.append(e); stop.set()
 for k in range(12): threading.Thread(target=worker, args=(k,), daemon=True).start()
 def take(q, n):
@@ -65,7 +63,7 @@ ema = copy.deepcopy(net).requires_grad_(False); opt = torch.optim.AdamW(net.para
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.steps, pct_start=0.05, div_factor=20, final_div_factor=50); first = 0
 if a.resume and (out / "resume.pt").exists():
     c = torch.load(out / "resume.pt", map_location="cuda", weights_only=True); net.load_state_dict(c["net"]); ema.load_state_dict(c["ema"]); opt.load_state_dict(c["opt"]); sched.load_state_dict(c["sched"]); first = c["step"]; print("resumed at", first, flush=True)
-vr = np.random.default_rng(5); vs = {s: [SH[s][0].crop(vols[s], vr, S, N) for _ in range(120 if S <= 48 else 40)] for s in CHOOSE}
+vr = np.random.default_rng(5); vs = {s[0]: [SH[s][i % len(SH[s])].crop(vols[s[0]], vr, S, N) for i in range(240 if S <= 48 else 80)] for s in CHOOSE}
 def auc(s, y):
     k = torch.empty_like(s, dtype=torch.float64); k[s.argsort()] = torch.arange(1, len(s) + 1, dtype=torch.float64, device=s.device); n = y.sum().double(); return float((k[y].sum() - n * (n + 1) / 2) / (n * (len(y) - n)))
 @torch.no_grad()
