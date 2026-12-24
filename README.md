@@ -113,8 +113,12 @@ These attempts are kept in `earlier/`. None of them is part of the method.
 
 ## Data used
 
-- Training: none by us. reader-v3 was trained by its author; see its page for the data. It did not see PHerc. 0841 or
-  PHerc. 1447, and the 3D ink prize rules list it as allowed.
+- Training: none by us. reader-v3 was trained by its author on 99 sheets of eight objects: PHerc. 0139 (34), 0500P2 (18),
+  0009B (14), 0814 (9), Paris 4 (8), 1667 (6), 0343P (6) and 0172 (4). None is a 2027 Grand Prize scroll, so no reserved
+  region was used. Every sheet is listed in its
+  [training config](https://github.com/DomRusso2/reader-v3/blob/main/train_config.json); the labels its author made are in
+  [reader-v2-labels](https://huggingface.co/datasets/domenicor046/reader-v2-labels), the other labels are the organisers'.
+  It did not see PHerc. 0841 or PHerc. 1447, and the 3D ink prize rules list it as allowed.
 - Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841, never at s2, s3 or PHerc. 1447. s2 and
   s3 were scored with three spacings along the way; the spacing was still picked on s1, although s2 does better with a denser one.
 - The attempts in `earlier/` trained on PHerc. 0139, 0814, 0009B, 0500P2, 0343P, 1667 and Paris 4, never on a 2027 Grand
