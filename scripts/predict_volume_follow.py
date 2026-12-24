@@ -1,6 +1,6 @@
 """3D ink for a box of an open 8-9 um scan, with no traced sheet, as OME-Zarr that lines up with the scan.
 
-    python scripts/predict_volume_follow.py SCAN OUT.zarr --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366 [--centre umbilicus.npy] [--every 48]
+    python scripts/predict_volume_follow.py SCAN OUT.zarr --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366 [--centre umbilicus.npy]
 
 SCAN: path of the scan inside the open data bucket. The box is in level-0 voxels and is widened to whole 128-voxel chunks.
 Every value comes from crops of 256^3 voxels read one at a time (ink3d/follow.py). Overlapping crops are blended.
@@ -16,12 +16,12 @@ from numcodecs import Blosc
 from torch.nn import functional as F
 from ink3d.centre import centre_line
 from ink3d.data import RamCache
-from ink3d.follow import REACH, SIDE, STEP, Follower
+from ink3d.follow import EVERY, REACH, SIDE, STEP, Follower
 from ink3d.reader import load_reader
 from ink3d.volume import DATA
 
 a = argparse.ArgumentParser(); a.add_argument("scan"); a.add_argument("out", type=Path); a.add_argument("--box", type=int, nargs=6, required=True); a.add_argument("--um", type=float, required=True)
-a.add_argument("--every", type=int, default=48); a.add_argument("--centre"); a.add_argument("--reader", help="other weights of the same network; default: the published reader-v3"); a = a.parse_args()
+a.add_argument("--every", type=int, default=EVERY); a.add_argument("--centre"); a.add_argument("--reader", help="other weights of the same network; default: the published reader-v3"); a = a.parse_args()
 C, G, HALF = 128, a.every, 48  # chunk, crop spacing, half size of the cube each crop writes
 vol = RamCache(a.scan, 0, 3.0); lo, hi = np.array(a.box[::2]), np.array(a.box[1::2]); assert (lo >= 0).all() and (hi <= vol.shape).all() and (lo < hi).all(), vol.shape
 if a.centre: c = np.load(a.centre); mid = lambda z: np.array([np.interp(z, c[:, 0], c[:, i]) for i in (1, 2)])

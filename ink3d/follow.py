@@ -16,8 +16,9 @@ from .reader import LAYERS, normalise
 
 SIDE = 256       # crop and in-plane window, voxels
 CELL = 16        # spacing of the surface's control points
-REACH = 24       # depths read on either side of the middle: crops 48 voxels apart leave no gap
-STEP = 4         # spacing of those depths
+REACH = 32       # depths read on either side of the middle
+STEP = 8         # spacing of those depths
+EVERY = 64       # spacing of the crops: with REACH 32 they leave no gap
 DEEP = 48        # half depth of the turned window
 
 
@@ -50,7 +51,8 @@ def _grid(p, shape):
 
 
 class Follower:
-    def __init__(self, device="cuda"):
+    def __init__(self, device="cuda", reach=REACH, step=STEP):
+        self.reach, self.step = reach, step
         n = SIDE // CELL
         self.n, self.device = n, device
         i = torch.arange(n * n, device=device).view(n, n)
@@ -120,10 +122,10 @@ class Follower:
         turn = lambda p: p @ R + (SIDE - 1) / 2  # window coordinates from the middle -> crop voxels
         w = F.grid_sample(x[None, None], _grid(turn(self.box - self.mid), x.shape)[None], align_corners=True)[0, 0]
         h = F.interpolate((self.heights(w) * curve)[None, None], scale_factor=CELL, mode="bicubic", align_corners=False)[0, 0]
-        k = torch.arange(-REACH - LAYERS // 2, REACH + LAYERS // 2 + 1, device=x.device)
+        k = torch.arange(-self.reach - LAYERS // 2, self.reach + LAYERS // 2 + 1, device=x.device)
         p = torch.stack([(h + k[:, None, None]), *(self.box[0, ..., i].expand(len(k), -1, -1) - self.mid[i] for i in (1, 2))], -1)
         flat = F.grid_sample(x[None, None], _grid(turn(p), x.shape)[None], align_corners=True)[0, 0]
-        t = torch.stack([flat[i:i + LAYERS] for i in range(0, 2 * REACH + 1, STEP)])
+        t = torch.stack([flat[i:i + LAYERS] for i in range(0, 2 * self.reach + 1, self.step)])
         out = []
         for i in range(0, len(t), batch):
             with torch.autocast("cuda", torch.bfloat16, enabled=x.is_cuda):
@@ -136,4 +138,4 @@ class Follower:
         uv = w[..., 1:] + (SIDE - 1) / 2
         g = (uv / (SIDE - 1) * 2 - 1).flip(-1)
         hh = F.grid_sample(h[None, None], g.reshape(1, 1, -1, 2), align_corners=True, padding_mode="border").view(w.shape[:-1])
-        return torch.cat([((w[..., 0] - hh + REACH) / STEP)[..., None], uv], -1)
+        return torch.cat([((w[..., 0] - hh + self.reach) / self.step)[..., None], uv], -1)
