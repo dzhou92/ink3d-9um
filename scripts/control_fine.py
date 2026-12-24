@@ -17,7 +17,7 @@ folder, R0, R1, C0, C1, dst = sys.argv[1], *map(int, sys.argv[2:6]), sys.argv[6]
 s = Sheet(folder); use = s.ok & (s.label >= 0); r, c = np.nonzero(use); r0, c0 = r.min(), c.min(); box = np.zeros_like(use); box[r0 + R0:r0 + R1, c0 + C0:c0 + C1] = True; use &= box; r, c = np.nonzero(use); y = s.label[use] == 1
 # the organisers' own placement of this sheet in the fine scan: one mesh point per 20 fine canvas pixels
 m = next((s.dir / "mesh").glob("*-on-20260319124803-2.403um.tifxyz")); g = np.stack([tifffile.imread(m / f"{k}.tif") for k in "zyx"], -1).astype(np.float64)
-gn = np.cross(np.gradient(g, axis=0), np.gradient(g, axis=1)); at = lambda a: np.stack([map_coordinates(a[..., i], [r * s.zoom / 20, c * s.zoom / 20], order=1) for i in range(3)], -1)
+gn = np.cross(np.gradient(g, axis=0), np.gradient(g, axis=1)); at = lambda a: np.stack([map_coordinates(a[..., i], [(r * s.zoom[0] + s.offset[0]) / 20, (c * s.zoom[1] + s.offset[1]) / 20], order=1) for i in range(3)], -1)
 pos, nor = at(g), at(gn); nor /= np.linalg.norm(nor, axis=1, keepdims=True)
 vol = RamCache(volume_path("PHerc0841", PAIRS["PHerc0841"].fine), 0, 3.0); C = 64
 print("fine positions", pos.min(0).round(), pos.max(0).round(), "pixels", len(pos), flush=True)

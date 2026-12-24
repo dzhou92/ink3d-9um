@@ -5,6 +5,7 @@ import numpy as np, torch
 from torch.nn import functional as F
 from ink3d.data import Labels, coarse_volume, crop
 from ink3d.model import InkNet, standardize
+from ink3d.augment import grey, orientation, turn
 
 a = argparse.ArgumentParser()
 a.add_argument("run"); a.add_argument("--steps", type=int, default=10000); a.add_argument("--side", type=int, default=96)
@@ -39,19 +40,7 @@ def guarded(k):
 for k in range(8): threading.Thread(target=guarded, args=(k,), daemon=True).start()
 
 def augment(x, y):
-    perm = [0] + (1 + torch.randperm(3)).tolist(); x, y = x.permute(perm), y.permute(perm)
-    f = [d for d in (1, 2, 3) if torch.rand(()) < 0.5]
-    if f: x, y = x.flip(f), y.flip(f)
-    B = len(x); r = lambda lo, hi: torch.empty(B, 1, 1, 1, device=x.device).uniform_(lo, hi)
-    m = x > 0; z = x / 255
-    if torch.rand(()) < 0.5:  # the coarse scans are blurrier than a pooled fine scan
-        s = float(torch.empty(()).uniform_(0.3, 1.0)); t = torch.arange(-2, 3, device=x.device, dtype=torch.float32)
-        k = torch.exp(-t**2 / (2 * s * s)); k = k / k.sum(); v = z[:, None]
-        for sh in ((5, 1, 1), (1, 5, 1), (1, 1, 5)): v = F.conv3d(v, k.view(1, 1, *sh), padding=tuple(n // 2 for n in sh))
-        z = v[:, 0]
-    z = z.clamp(1e-3, 1) ** r(0.7, 1.4) * r(0.8, 1.25) + r(-0.08, 0.08)
-    z = z + torch.randn_like(z) * r(0, 0.03)
-    return torch.where(m, z.clamp(min=1e-3), 0), y
+    o = orientation(); return grey(turn(x, o)), turn(y, o)
 
 if a.init == "stos":
     from ink3d.transfer import from_stos

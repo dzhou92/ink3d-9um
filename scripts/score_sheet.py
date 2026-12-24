@@ -1,6 +1,7 @@
 """Score sheet readings against the organisers' hand labels.  python scripts/score_sheet.py SHEET NAME [NAME ...]
 
-The reading of a pixel is the mean logit within 2 voxels (about 20 um) of the sheet. AUC: 0.5 guessing, 1 perfect.
+The reading of a pixel is the smooth maximum (log-sum-exp) of the logits within 4 voxels (about 37 um) of the sheet, for every
+3D model; mean_auc uses the plain mean within 2 voxels instead. AUC: 0.5 guessing, 1 perfect.
 Names starting with pub_ are the organisers' published 2D-sheet readings.
 Interval: 95%, resampling 64-pixel (0.6 mm) squares, because neighbouring pixels are not independent.
 """
@@ -16,14 +17,14 @@ def hauc(n, p): return float((p * (np.cumsum(n) - n / 2)).sum() / (p.sum() * n.s
 out = {}; B = {}
 for n in names:
     if n.startswith("pub_"): L = None; v = s[n] + rng.random(len(y)) * 1e-3  # published 8-bit readings; ties broken at random
-    else: L = np.load(DATA / "sheet_pred" / f"{sheet}.{n}.npy").astype(np.float32); v = L[:, 2:7].mean(1)
+    else: L = np.load(DATA / "sheet_pred" / f"{sheet}.{n}.npy").astype(np.float32); v = np.logaddexp.reduce(L, 1)
     H = binned(v)
     B[n] = np.array([hauc(w @ H[0], w @ H[1]) for w in draws])
     P, N = H[1].sum(0)[::-1].cumsum(), H[0].sum(0)[::-1].cumsum(); k = np.searchsorted(P, 0.5 * P[-1])
     dice = (2 * P / (P + N + P[-1])).max()
     out[n] = {"auc": round(hauc(H[0].sum(0), H[1].sum(0)), 4), "auc95": np.percentile(B[n], [2.5, 97.5]).round(3).tolist(),
               "blank_marked_at_half_the_ink": round(float(N[k] / N[-1]), 4), "best_dice": round(float(dice), 4),
-              "auc_by_depth": None if L is None else [round(hauc(h[0].sum(0), h[1].sum(0)), 3) for h in map(binned, L[:, ::2].T)]}
+              "mean_auc": None if L is None else round(hauc(*(h.sum(0) for h in binned(L[:, 2:7].mean(1)))), 4), "auc_by_depth": None if L is None else [round(hauc(h[0].sum(0), h[1].sum(0)), 3) for h in map(binned, L[:, ::2].T)]}
 print(sheet, "pixels", len(y), "ink", round(float(y.mean()), 3), "squares", T)
 for n in names: print(" ", n, json.dumps(out[n]))
 if len(names) > 1:
