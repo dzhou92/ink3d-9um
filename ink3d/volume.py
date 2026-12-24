@@ -50,7 +50,10 @@ class Volume:
         self.dir.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(f".{os.getpid()}.{id(a)}.tmp.npy")
         np.save(tmp, a)
-        os.replace(tmp, f)
+        try:
+            os.replace(tmp, f)
+        except PermissionError:  # on Windows: another thread has just saved the same chunk and is reading it
+            tmp.unlink(missing_ok=True)
         return a
 
     def read(self, lo, hi):
