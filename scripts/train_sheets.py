@@ -23,7 +23,7 @@ out = Path("runs") / a.run; out.mkdir(parents=True, exist_ok=True); json.dump(va
 S, N = a.side, a.side * 3 // 4
 get = (lambda sh, vol, rng: sheet_crop(sh, vol, rng)) if a.flat else (lambda sh, vol, rng: sh.crop(vol, rng, S, N))
 assert not (a.flat and a.voxels), 'scribble crops are not turned: use --voxels 0'
- D = torch.arange(-4, 5, device="cuda").float()
+D = torch.arange(-4, 5, device="cuda").float()
 ALL = list(TRAIN) + list(CHOOSE); vols = {s: coarse_volume(s, 1.0) for s in {k[0] for k in ALL}}
 SH = {k: sheets(*k) for k in ALL}; KEYS = list(TRAIN); PR = np.array(list(TRAIN.values())) / sum(TRAIN.values())
 W = {s: np.array([k.weight for k in SH[s]], float) ** 0.5 for s in TRAIN}; W = {s: w / w.sum() for s, w in W.items()}

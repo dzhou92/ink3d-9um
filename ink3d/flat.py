@@ -62,3 +62,14 @@ def sheet_crop(sheet, vol, rng, n=60, step=2):
             continue
         return window(vol, c, R), w.astype(np.float32), into(nor, 0, R, True).astype(np.float32), y
     raise RuntimeError(f"no usable window on {sheet.scroll}")
+
+
+def measured_normal(vol, centre, half=24, sigma=2.0):
+    """Direction in which the scan changes most around a point: across the papyrus layers. Uses only the scan."""
+    from scipy.ndimage import gaussian_filter
+
+    c = np.round(centre).astype(int)
+    x = gaussian_filter(vol.read(c - half, c + half).astype(np.float32), sigma)
+    g = np.stack([d[4:-4, 4:-4, 4:-4].ravel() for d in np.gradient(x)])
+    w, v = np.linalg.eigh(g @ g.T)
+    return v[:, 2], float(1 - w[1] / max(w[2], 1e-9))  # direction, and how clear it is (0 to 1)
