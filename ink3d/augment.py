@@ -5,9 +5,9 @@ import torch
 from torch.nn import functional as F
 
 
-def orientation():
-    """A random axis order and the axes to flip (as dimensions 1-3 of a batch)."""
-    return (torch.randperm(3) + 1).tolist(), [d for d in (1, 2, 3) if torch.rand(()) < 0.5]
+def orientation(any_way=False):
+    """A random axis order and the axes to flip (as dimensions 1-3 of a batch). The scroll's axis stays along z unless any_way."""
+    return ((torch.randperm(3) + 1).tolist() if any_way else [1, 2, 3] if torch.rand(()) < 0.5 else [1, 3, 2]), [d for d in (1, 2, 3) if torch.rand(()) < 0.5]
 
 
 def turn(x, o):

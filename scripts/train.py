@@ -40,7 +40,7 @@ def guarded(k):
 for k in range(8): threading.Thread(target=guarded, args=(k,), daemon=True).start()
 
 def augment(x, y):
-    o = orientation(); return grey(turn(x, o)), turn(y, o)
+    o = orientation(any_way=True); return grey(turn(x, o)), turn(y, o)
 
 if a.init == "stos":
     from ink3d.transfer import from_stos
