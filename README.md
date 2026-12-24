@@ -49,7 +49,7 @@ agreement, not correctness.
 
 **The 3D volume itself.** `predict_volume_follow.py` was run on a box of 896 x 768 x 768 voxels of PHerc. 0841 and the finished
 file was looked up along s1 (`check_volume.py`). AUC there is 0.881; reader-v3 with the sheet has 0.887 on the same pixels.
-The score at marked ink is highest within 4 voxels of the sheet and is back at the background level 16 voxels (0.15 mm) away.
+The score at marked ink is highest within 4 voxels of the sheet and is close to the background level 16 voxels (0.15 mm) away.
 Below, one slice through that box, with ink scores above 0.5 in orange. Only s1's letters in it have been checked by hand.
 
 ![Slice through the scan, and the same slice with the 3D ink in orange](figures/0841_section.jpg)
