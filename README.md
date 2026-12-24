@@ -17,7 +17,36 @@ Nothing is trained here: the reading skill is reader-v3's, by Domenico Russo (MI
 free it from the traced sheet. The same settings are used for every scroll. The only thing used from outside a crop is a
 rough centre line of the scroll, to tell the inner face of the papyrus from the outer one.
 
-<!-- RESULTS -->
+## Results
+
+PHerc. 0841, a scroll that neither reader-v3 nor the open 3D model was trained on. AUC against the organisers' hand-marked
+letters, with 95% intervals (0.5 is guessing, 1 is perfect):
+
+| Method | Needs a traced sheet | s1 | s2 | s3 |
+|---|---|---|---|---|
+| Open 3D model (stos), scan enlarged 4x | no | 0.469 (0.444-0.493) | 0.546 (0.515-0.581) | 0.540 (0.512-0.566) |
+| **This method** | **no** | **0.899 (0.873-0.920)** | **0.834 (0.795-0.866)** | **0.840 (0.807-0.873)** |
+| This method, flat plane instead of following the layer | no | 0.875 (0.845-0.900) | 0.818 (0.776-0.854) | 0.830 (0.793-0.860) |
+| ink9um | yes | 0.778 (0.754-0.809) | 0.721 (0.672-0.766) | 0.733 (0.695-0.766) |
+| reader-v3 | yes | 0.915 (0.890-0.935) | 0.855 (0.816-0.888) | 0.835 (0.800-0.872) |
+| argus-v3 | yes | 0.928 (0.908-0.945) | 0.848 (0.803-0.886) | 0.853 (0.819-0.885) |
+
+Without the sheet, the method keeps nearly all of what reader-v3 reads with it. The paired difference to reader-v3 is
+-0.016 (-0.035 to 0.002), -0.022 (-0.043 to 0.000) and 0.005 (-0.010 to 0.018).
+
+![s1: scan, open 3D model, this method, reader-v3 with a traced sheet, hand-marked ink](figures/0841_s1.png)
+![s2](figures/0841_s2.png)
+![s3](figures/0841_s3.png)
+
+**On a 2027 Grand Prize scroll.** PHerc. 1447 (8.64 µm, 116 keV), a 9 x 9 mm window of sheet w058, chosen by the published
+reader-v3 map alone. Same settings, no changes. The result correlates 0.93 with the published reader-v3 map, 0.86 with
+argus-v3 and 0.88 with reader-v4, which all had the traced sheet. No hand marks are published for this sheet, so this shows
+agreement, not correctness.
+
+![PHerc. 1447: scan, this method, reader-v3 and argus-v3 with a traced sheet](figures/1447_w058.png)
+
+<!-- VOLUME -->
+
 
 ## Run it
 
