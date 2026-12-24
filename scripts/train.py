@@ -10,6 +10,7 @@ a = argparse.ArgumentParser()
 a.add_argument("run"); a.add_argument("--steps", type=int, default=10000); a.add_argument("--side", type=int, default=96)
 a.add_argument("--batch", type=int, default=4); a.add_argument("--lr", type=float, default=6e-4); a.add_argument("--seed", type=int, default=0)
 a.add_argument("--weights", default="PHerc0139=0.5,PHerc1667=0.35,PHercParis4=0.15")
+a.add_argument("--init", choices=("none", "stos"), default="none")
 a = a.parse_args()
 VAL = (4700, 5000)  # PHerc0139 slab kept for validation, with a guard as wide as a crop on both sides
 out = Path("runs") / a.run; out.mkdir(parents=True, exist_ok=True)
@@ -51,9 +52,33 @@ def augment(x, y):
     z = z + torch.randn_like(z) * r(0, 0.03)
     return torch.where(m, z.clamp(min=1e-3), 0), y
 
-net = InkNet().cuda().to(memory_format=torch.channels_last_3d); ema = copy.deepcopy(net).requires_grad_(False)
+if a.init == "stos":
+    from ink3d.transfer import from_stos
+    from ink3d.volume import DATA
+    net = from_stos(DATA / "stos-25.57m-linear-fs4.pt").cuda().requires_grad_(True); prep = lambda x: x * 255
+    extra = {"settings": __import__("dataclasses").asdict(net.net.config)}
+else:
+    net = InkNet().cuda().to(memory_format=torch.channels_last_3d); prep = lambda x: standardize(x)[:, None]; extra = {"config": net.config}
+ema = copy.deepcopy(net).requires_grad_(False)
 opt = torch.optim.AdamW(net.parameters(), a.lr, weight_decay=0.02, betas=(0.9, 0.98))
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.steps, pct_start=0.05, div_factor=20, final_div_factor=50)
+# fixed validation crops from the PHerc0139 slab no training crop can touch
+vs = {}
+if "PHerc0139" in sets:
+    vl, vr = Labels("PHerc0139", lambda z: (z >= VAL[0]) & (z < VAL[1])), np.random.default_rng(123)
+    vs = [crop(sets["PHerc0139"][0], vl, vr, a.side, i % 2 == 0) for i in range(96)]
+def auc(s, y):
+    o = s.argsort(); k = torch.empty_like(s, dtype=torch.float64); k[o] = torch.arange(1, len(s) + 1, dtype=torch.float64, device=s.device)
+    n = y.sum().double(); return float((k[y].sum() - n * (n + 1) / 2) / (n * (len(y) - n)))
+@torch.no_grad()
+def validate():
+    ema.eval(); S, Y = [], []
+    for i in range(0, len(vs), 8):
+        x = torch.from_numpy(np.stack([v[0] for v in vs[i:i + 8]])).cuda().float() / 255; y = torch.from_numpy(np.stack([v[1] for v in vs[i:i + 8]])).cuda()
+        with torch.autocast("cuda", torch.bfloat16): l = ema(prep(x)).float()
+        k = (y >= 0) & (x > 0); S.append(l[k]); Y.append(y[k] > 0.5)
+    return round(auc(torch.cat(S), torch.cat(Y)), 4)
+if vs: print(json.dumps({"step": 0, "val_auc": validate()}), flush=True)
 t0, acc = time.time(), []
 for step in range(1, a.steps + 1):
     b = []
@@ -63,7 +88,7 @@ for step in range(1, a.steps + 1):
         except queue.Empty: pass
     x = torch.from_numpy(np.stack([i[0] for i in b])).cuda(non_blocking=True).float(); y = torch.from_numpy(np.stack([i[1] for i in b])).cuda()
     x, y = augment(x, y); lab = (y >= 0) & (x > 0)
-    with torch.autocast("cuda", torch.bfloat16): l = net(standardize(x)[:, None])
+    with torch.autocast("cuda", torch.bfloat16): l = net(prep(x))
     l = l.float(); e = F.binary_cross_entropy_with_logits(l, y.clamp(min=0), reduction="none")
     pos, neg = lab * y.clamp(min=0), lab * (1 - y.clamp(min=0))
     loss = 0.5 * (e * pos).sum() / pos.sum().clamp(min=50) + 0.5 * (e * neg).sum() / neg.sum().clamp(min=50)
@@ -72,6 +97,7 @@ for step in range(1, a.steps + 1):
     acc.append(loss.detach())
     if step % 100 == 0:
         print(json.dumps({"step": step, "loss": round(float(torch.stack(acc).mean()), 4), "queue": q.qsize(), "sec": round(time.time() - t0)}), flush=True); acc = []
+    if vs and step % 500 == 0: print(json.dumps({"step": step, "val_auc": validate()}), flush=True)
     if step % 1000 == 0 or step == a.steps:
-        torch.save({"model": ema.state_dict(), "config": net.config, "step": step, "args": vars(a)}, out / "last.pt.tmp"); (out / "last.pt.tmp").replace(out / "last.pt")
+        torch.save({"model": ema.state_dict(), **extra, "step": step, "args": vars(a)}, out / "last.pt.tmp"); (out / "last.pt.tmp").replace(out / "last.pt")
 stop.set()

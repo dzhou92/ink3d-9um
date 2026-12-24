@@ -46,32 +46,45 @@ if a.model == "stos-fine":
     raise SystemExit("stos-fine is scored by scripts/evaluate_fine.py")
 
 if not a.model.startswith("stos"):
-    from ink3d.model import load, standardize
-    net, ck = load(a.model); print("checkpoint step", ck["step"])
+    ck = torch.load(a.model, map_location="cpu", weights_only=True); print("checkpoint step", ck["step"])
+    if "settings" in ck: from ink3d.transfer import load; run = lambda x: tiled(load_net, x)
+    else: from ink3d.model import load, standardize; run = lambda x: load_net(standardize(x[None])[:, None])[0]
+    load_net = load(a.model)[0]
+
+def tiled(net, x, w=32, step=16):
+    """Overlapping windows with a smooth weight, the same everywhere."""
+    n = x.shape[0]; tot = torch.zeros_like(x); wt = torch.zeros_like(x); g = torch.arange(w, device=x.device).float() - (w - 1) / 2
+    g = torch.exp(-g**2 / (2 * (w / 4) ** 2)); g = g[:, None, None] * g[:, None] * g; st = range(0, n - w + 1, step)
+    st = [(z, y, u) for z in st for y in st for u in st]
+    for i in range(0, len(st), 16):
+        for (z, y, u), q in zip(st[i:i + 16], net(torch.stack([x[z:z+w, y:y+w, u:u+w] for z, y, u in st[i:i + 16]])).float()):
+            tot[z:z+w, y:y+w, u:u+w] += g * q; wt[z:z+w, y:y+w, u:u+w] += g
+    return tot / wt
 
 @torch.no_grad()
-def predict(x):  # x: uint8 96^3 -> logits 96^3
+def predict(x, p):  # x: uint8 96^3 -> logits 96^3, only needed at voxels p
     x = torch.from_numpy(x).cuda()
     if a.model != "stos-up":
-        with torch.autocast("cuda", torch.bfloat16): return net(standardize(x[None].float())[:, None])[0].float()
+        with torch.autocast("cuda", torch.bfloat16): return run(x.float()).float()
     v = lut[x.long()][None, None]; ok = (x > 0).float()[None, None]
     up = F.interpolate(v, scale_factor=4, mode="trilinear", align_corners=False)[0, 0]; uk = F.interpolate(ok, scale_factor=4)[0, 0] > 0
     n = x.shape[0]; tot = torch.zeros((n,) * 3, device="cuda"); wt = torch.zeros_like(tot)
     g = torch.arange(32, device="cuda").float() - 15.5; g = torch.exp(-g**2 / (2 * 8.0**2)); g = g[:, None, None] * g[:, None] * g
     st = [(z, y, w) for z in range(0, n - 31, 16) for y in range(0, n - 31, 16) for w in range(0, n - 31, 16)]
+    st = [t for t in st if ((p >= np.array(t)) & (p < np.array(t) + 32)).all(1).any()]
     for i in range(0, len(st), 8):
         s = st[i:i + 8]; c = lambda t: torch.stack([t[4*z:4*z+128, 4*y:4*y+128, 4*w:4*w+128] for z, y, w in s])
         l = field(c(up), c(uk))  # one value per 4 fine voxels, at 4j; voxel centres are at 4j+1.5
         l = F.grid_sample(l[:, None], shift.expand(len(s), -1, -1, -1, -1), align_corners=True, padding_mode="border")[:, 0]
         for (z, y, w), q in zip(s, l): tot[z:z+32, y:y+32, w:w+32] += g * q; wt[z:z+32, y:y+32, w:w+32] += g
-    return tot / wt
+    return tot / wt.clamp(min=1e-6)
 
 c = (torch.arange(32, device="cuda").float() + 1.5 / 4) / 31 * 2 - 1
 shift = torch.stack(torch.meshgrid(c, c, c, indexing="ij")[::-1], -1)[None]
 order = np.argsort(inv, kind="stable"); edge = np.searchsorted(inv[order], np.arange(len(blocks) + 1))
 for b, k in enumerate(blocks):
     lo = k * B - M; i = order[edge[b]:edge[b + 1]]; p = lab.zyx[i] - lo
-    logit[i] = predict(vol.read(lo, lo + B + 2 * M)).cpu().numpy()[tuple(p.T)]
+    logit[i] = predict(vol.read(lo, lo + B + 2 * M), p).cpu().numpy()[tuple(p.T)]
 name = a.name or a.model
 d = DATA / "eval"; d.mkdir(exist_ok=True)
 np.savez_compressed(d / f"{a.scroll}.{name}.npz", logit=logit, ink=lab.ink, grown=lab.grown, row=lab.row, zyx=lab.zyx)
