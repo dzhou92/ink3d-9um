@@ -1,9 +1,9 @@
 """Ink probability for a box of a public 8-9 um scan, written as OME-Zarr that lines up with the scan.
 
-    python scripts/predict_volume.py SCAN OUT.zarr --model runs/ft1/last.pt --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366
+    python scripts/predict_volume.py SCAN OUT.zarr --model MODEL.pt --box Z0 Z1 Y0 Y1 X0 X1 --um 9.366
 
 SCAN: path of the scan inside the open data bucket. The box is in level-0 voxels and is widened to whole 128-voxel chunks.
-Only voxels inside the box, and a 16-voxel margin round each chunk, are ever read: nothing else influences the result.
+Only voxels inside the box, and a margin of a third of a window or more round each chunk, are ever read: nothing else influences the result.
 Run it again after an interruption: finished chunks are kept. Values: 0 = no papyrus, 1-255 = probability from 0 to 1.
 """
 import argparse, json, time
@@ -12,12 +12,12 @@ from pathlib import Path
 import numpy as np, torch
 from numcodecs import Blosc
 from ink3d.volume import Volume
-from ink3d.transfer import from_stos, load
+from ink3d.transfer import load_any
 
 a = argparse.ArgumentParser(); a.add_argument("scan"); a.add_argument("out", type=Path); a.add_argument("--model", required=True)
-a.add_argument("--box", type=int, nargs=6, required=True); a.add_argument("--um", type=float, required=True); a = a.parse_args()
-C, M, W, STEP = 128, 16, 32, 16
-vol = Volume(a.scan, 0); net = from_stos(a.model).cuda().eval() if "stos" in Path(a.model).name else load(a.model)[0]
+a.add_argument("--box", type=int, nargs=6, required=True); a.add_argument("--um", type=float, required=True); a.add_argument("--window", type=int, default=96); a = a.parse_args()
+C, W = 128, a.window; STEP = W // 2; M = next(m for m in range(W // 3, W + 1) if (C + 2 * m - W) % STEP == 0)  # windows must fit the padded chunk exactly
+B = max(1, 24 * 32**3 // W**3); vol = Volume(a.scan, 0); net = load_any(a.model)
 lo, hi = np.array(a.box[::2]), np.array(a.box[1::2]); assert (lo >= 0).all() and (hi <= vol.shape).all() and (lo < hi).all(), vol.shape
 L = a.out / "0"; L.mkdir(parents=True, exist_ok=True); comp = Blosc("zstd", 3, Blosc.SHUFFLE)
 ax = [{"name": n, "type": "space", "unit": "micrometer"} for n in "zyx"]
@@ -33,9 +33,9 @@ def predict(x):  # overlapping windows with a smooth weight, every window seeing
     x = torch.from_numpy(x).cuda().float(); n = x.shape[0]; tot, wt = torch.zeros_like(x), torch.zeros_like(x)
     st = [(z, y, u) for z in range(0, n - W + 1, STEP) for y in range(0, n - W + 1, STEP) for u in range(0, n - W + 1, STEP)]
     st = [(z, y, u) for z, y, u in st if (x[z:z+W, y:y+W, u:u+W] > 0).any()]
-    for i in range(0, len(st), 24):
-        with torch.autocast("cuda", torch.bfloat16): q = net(torch.stack([x[z:z+W, y:y+W, u:u+W] for z, y, u in st[i:i+24]]))
-        for (z, y, u), p in zip(st[i:i+24], q.float()): tot[z:z+W, y:y+W, u:u+W] += g * p; wt[z:z+W, y:y+W, u:u+W] += g
+    for i in range(0, len(st), B):
+        with torch.autocast("cuda", torch.bfloat16): q = net(torch.stack([x[z:z+W, y:y+W, u:u+W] for z, y, u in st[i:i+B]]))
+        for (z, y, u), p in zip(st[i:i+B], q.float()): tot[z:z+W, y:y+W, u:u+W] += g * p; wt[z:z+W, y:y+W, u:u+W] += g
     p = (torch.sigmoid(tot / wt.clamp(min=1e-6)) * 254 + 1).round() * (x > 0)
     return p[M:-M, M:-M, M:-M].byte().cpu().numpy()
 

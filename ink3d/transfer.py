@@ -52,3 +52,14 @@ def load(path, device="cuda"):
     m = CoarseInk(stos(config_from_settings(c["settings"])))
     m.load_state_dict(c["model"])
     return m.to(device).eval(), c
+
+
+def load_any(path, device="cuda"):
+    """Any model here as one function: grey levels 0-255 (B,n,n,n) in, ink logits out."""
+    if "stos" in Path(path).name:
+        return from_stos(path).to(device).eval()
+    if "settings" in torch.load(path, map_location="cpu", weights_only=True):
+        return load(path, device)[0]
+    from .model import load as load_own, standardize
+    net = load_own(path, device)[0]
+    return lambda x: net(standardize(x)[:, None])
