@@ -2,9 +2,9 @@
 
 3D ink for native 8-9 µm scans of the Herculaneum scrolls, straight from a 2.4 mm cube of the scan. No traced sheet needed.
 
-The open 3D ink model was made for 2.4 µm scans, while most unread scrolls were scanned at 8.64-9.37 µm. The best readers
-at that size are 2D: somebody must first trace a sheet of papyrus for them. This method lets such a 2D reader work inside
-the raw scan:
+The organisers' open 3D ink model was made for 2.4 µm scans, while most unread scrolls were scanned at 8.64-9.37 µm. The best
+readers at that size are 2D: somebody must first trace a sheet of papyrus for them. This method lets such a 2D reader work
+inside the raw scan:
 
 1. **Direction.** In a crop of 256³ voxels, measure which way the papyrus faces (structure tensor).
 2. **Follow.** Fit a curved surface through the middle of the crop that runs along the layers.
@@ -13,24 +13,31 @@ the raw scan:
    Every depth is a parallel surface, so the result is ink in 3D.
 5. **Blend** the overlapping crops into one volume that lines up with the scan.
 
-Nothing is trained here: the reading skill is reader-v3's, by Domenico Russo (MIT). What is new is steps 1-3 and 5, which
-free it from the traced sheet. The same settings are used for every scroll. The only thing used from outside a crop is a
-rough centre line of the scroll, to tell the inner face of the papyrus from the outer one.
+Nothing is trained here: the reading skill is reader-v3's, by Domenico Russo (MIT). Steps 1-3 and 5 free it from the traced
+sheet. The same settings are used for every scroll. The only thing used from outside a crop is a rough centre line of the
+scroll, to tell the inner face of the papyrus from the outer one.
+
+**We are not the first with this idea.** Several people published the same approach in December 2026, most of them before us;
+see [Related work](#related-work). This is an independent, small version of it, with its tests and its failures written down.
 
 ## Results
 
 PHerc. 0841, a scroll that neither reader-v3 nor the open 3D model was trained on. AUC against the organisers' hand-marked
-letters, with 95% intervals (0.5 is guessing, 1 is perfect):
+letters, with 95% intervals (0.5 is guessing, 1 is perfect). s1 was also used to choose settings, s2 and s3 were not:
 
 | Method | Needs a traced sheet | s1 | s2 | s3 |
 |---|---|---|---|---|
-| Open 3D model (stos), scan enlarged 4x | no | 0.469 (0.444-0.493) | 0.546 (0.515-0.581) | 0.540 (0.512-0.566) |
+| Open 3D model (stos, made for 2.4 µm), scan enlarged 4x | no | 0.469 (0.444-0.493) | 0.546 (0.515-0.581) | 0.540 (0.512-0.566) |
 | **This method** | **no** | **0.900 (0.874-0.920)** | **0.818 (0.778-0.852)** | **0.835 (0.798-0.866)** |
-| This method, crops 48 apart (2.4 times as many crops) | no | 0.899 (0.873-0.920) | 0.834 (0.795-0.866) | 0.840 (0.807-0.873) |
+| This method, crops 48 apart, 13 depths (1.8 times as many crops) | no | 0.899 (0.873-0.920) | 0.834 (0.795-0.866) | 0.840 (0.807-0.873) |
 | This method, flat plane instead of following the layer | no | 0.867 (0.833-0.893) | 0.806 (0.766-0.841) | 0.827 (0.789-0.860) |
 | ink9um | yes | 0.778 (0.754-0.809) | 0.721 (0.672-0.766) | 0.733 (0.695-0.766) |
 | reader-v3 | yes | 0.915 (0.890-0.935) | 0.855 (0.816-0.888) | 0.835 (0.800-0.872) |
 | argus-v3 | yes | 0.928 (0.908-0.945) | 0.848 (0.803-0.886) | 0.853 (0.819-0.885) |
+
+**How sure is this?** The three pieces hold only 18 marked letters, and s1 and s3 share some of them. Resampling whole letters
+instead of squares gives wider intervals: 0.843-0.939, 0.741-0.879 and 0.748-0.896. The marks are a person's reading of the
+same kind of picture; there is no infrared photo to prove them. stos was made for finer scans, so beating it at 9 µm says little.
 
 Without the sheet, the method keeps most of what reader-v3 reads with it. The paired difference to reader-v3 is
 -0.015 (-0.035 to 0.002), -0.038 (-0.059 to -0.015) and 0.000 (-0.017 to 0.017). Following the curved layer clearly helps on
@@ -42,22 +49,25 @@ s1 (0.033, 0.021 to 0.047); on s2 and s3 the gain is within the noise.
 
 **On a 2027 Grand Prize scroll.** PHerc. 1447 (8.64 µm, 116 keV), a 9 x 9 mm window of sheet w058, chosen by the published
 reader-v3 map alone. Same settings, no changes. The result correlates 0.92 with the published reader-v3 map, 0.85 with
-argus-v3 and 0.86 with reader-v4, which all had the traced sheet. No hand marks are published for this sheet, so this shows
-agreement, not correctness.
+argus-v3 and 0.86 with reader-v4, which all had the traced sheet. This shows agreement, not correctness. Hand marks for this
+sheet are public in [ink-8um-pherc1447-surfaces](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces);
+we have not scored against them yet. The traced sheet w058 itself leaves the papyrus in places
+([villa issue 3076](https://github.com/ScrollPrize/villa/issues/3076)).
 
 ![PHerc. 1447: scan, this method, reader-v3 and argus-v3 with a traced sheet](figures/1447_w058.png)
 
 **The 3D volume itself.** `predict_volume_follow.py` was run on a box of 896 x 768 x 768 voxels of PHerc. 0841 and the finished
 file was looked up along s1 (`check_volume.py`). AUC there is 0.881; reader-v3 with the sheet has 0.887 on the same pixels.
 The score at marked ink is highest within 4 voxels of the sheet and is close to the background level 16 voxels (0.15 mm) away.
+**It is not sharp enough:** 8 voxels away about 60% of the peak is left, while neighbouring sheets lie about 10 voxels apart, and
+about a third of the voxels scored above 0.5 lie in the air between sheets. So ink can show up on the wrong sheet.
 Below, one slice through that box, with ink scores above 0.5 in orange. Only s1's letters in it have been checked by hand.
 
 ![Slice through the scan, and the same slice with the 3D ink in orange](figures/0841_section.jpg)
 
 That box took 4 minutes on an RTX 5080 (16 GB), about 10 crops a second. From the papyrus in the scans, the reserved third of
 a Grand Prize scroll should take about 5 to 20 hours on that card. This is an estimate: no whole scroll has been run yet.
-`--every 48` is the denser setting of the table.
-
+`--every 48` gives denser crops, now with 17 depths; the row in the table was made with 13.
 
 ## Run it
 
@@ -81,6 +91,24 @@ To repeat the test: `fetch_sheets.py`, `prepare_sheet.py s1 20260220213127-w00` 
 s3 `20260220214732-auto_grown_20260220144552896`), `predict_sheet_follow.py s1 follow`, then
 `score_sheet.py s1 pub_reader-v3 follow`. `check_reader.py` compares the rebuilt network with the published map.
 
+## Related work
+
+All read ink in 3D without a traced sheet, at 8-9 µm. The scores are for the public PHerc. 0841 benchmark of
+[villa pull request 2877](https://github.com/ScrollPrize/villa/pull/2877) (60,213 points, mean AUC of three pieces) and were
+published by each project. Ours were computed by our own copy of that benchmark, so allow about 0.01.
+
+| Project | Public since | At the surface | Maximum within 4 voxels |
+|---|---|---|---|
+| [yupengtang/vesuvius-3d-ink](https://github.com/yupengtang/vesuvius-3d-ink), with finished volumes of five scrolls | Dec 23 | 0.876 | 0.878 |
+| **This repository** | Dec 23 | 0.876 | 0.851 |
+| [ToukoUrsin/ink3d](https://github.com/ToukoUrsin/ink3d) | Dec 22 | 0.795 | 0.855 |
+| [yuichi916/vesuvius-ink3d](https://github.com/yuichi916/vesuvius-ink3d) | Dec 13 | not given | 0.828 |
+| [ericnyt/vesuvius-3d-recto-stos](https://github.com/ericnyt/vesuvius-3d-recto-stos) | Dec 13 | 0.750 | 0.812 |
+| Organisers' stos on this scan (made for 2.4 µm) | | 0.550 | 0.546 |
+
+[Grudgeboy/incrop-3d-ink](https://github.com/Grudgeboy/incrop-3d-ink) (Dec 13) works along the same lines. These pieces hold few letters and some
+projects chose settings on this scroll (we used s1), so small differences mean nothing. If you only want ink to look at, start with yupengtang's volumes.
+
 ## How the test works
 
 PHerc. 0841 is the scroll the community keeps for validation. The organisers traced three pieces of it (`s1`, `s2`, `s3`
@@ -97,6 +125,9 @@ here; s1 and s3 share 7% of their papyrus) on the 9.37 µm scan and marked lette
 - It inherits reader-v3's limits: where reader-v3 is blind with a perfect sheet, this is blind too.
 - It reads whatever layer passes through each depth. Where layers cross, tear or fold inside 2.4 mm, the fitted surface is wrong.
 - The scores say how well ink is ranked against blank papyrus on known text. They do not prove text anywhere new.
+- The centre line matters. With the wrong side taken for the inner face, three test crops fell from 0.97, 0.90 and 0.84 to
+  0.75, 0.58 and 0.60. Near the middle of a scroll, give a proper umbilicus file with `--centre`.
+- Ink bleeds towards the neighbouring sheet, as described above.
 
 ## What did not work
 
@@ -118,7 +149,8 @@ These attempts are kept in `earlier/`. None of them is part of the method.
   region was used. Every sheet is listed in its
   [training config](https://github.com/DomRusso2/reader-v3/blob/main/train_config.json); the labels its author made are in
   [reader-v2-labels](https://huggingface.co/datasets/domenicor046/reader-v2-labels), the other labels are the organisers'.
-  It did not see PHerc. 0841 or PHerc. 1447, and the 3D ink prize rules list it as allowed.
+  It did not see PHerc. 0841 or PHerc. 1447, and the 3D ink prize rules list it as allowed. Its author did look at PHerc. 0841
+  while developing it, so that scroll is unseen in training but not untouched.
 - Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841, never at s2, s3 or PHerc. 1447. s2 and
   s3 were scored with three spacings along the way; the spacing was still picked on s1, although s2 does better with a denser one.
 - The attempts in `earlier/` trained on PHerc. 0139, 0814, 0009B, 0500P2, 0343P, 1667 and Paris 4, never on a 2027 Grand
