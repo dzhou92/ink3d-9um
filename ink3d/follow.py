@@ -16,9 +16,9 @@ from .reader import LAYERS, normalise
 
 SIDE = 256       # crop and in-plane window, voxels
 CELL = 16        # spacing of the surface's control points
-REACH = 16       # depths read on either side of the middle
+REACH = 24       # depths read on either side of the middle: crops 48 voxels apart leave no gap
 STEP = 4         # spacing of those depths
-DEEP = 40        # half depth of the turned window
+DEEP = 48        # half depth of the turned window
 
 
 def _gauss(x, s):
@@ -107,7 +107,7 @@ class Follower:
         return h.view(self.n, self.n)
 
     @torch.no_grad()
-    def __call__(self, x, reader, inward=None, batch=9):
+    def __call__(self, x, reader, inward=None, batch=13, curve=True):
         """x: crop, SIDE^3 grey levels. inward: rough direction to the scroll's centre (z, y, x).
 
         Returns logits (depths, SIDE, SIDE), and what is needed to place them: the frame and the height map.
@@ -119,7 +119,7 @@ class Follower:
         R = self.frame(n)
         turn = lambda p: p @ R + (SIDE - 1) / 2  # window coordinates from the middle -> crop voxels
         w = F.grid_sample(x[None, None], _grid(turn(self.box - self.mid), x.shape)[None], align_corners=True)[0, 0]
-        h = F.interpolate(self.heights(w)[None, None], scale_factor=CELL, mode="bicubic", align_corners=False)[0, 0]
+        h = F.interpolate((self.heights(w) * curve)[None, None], scale_factor=CELL, mode="bicubic", align_corners=False)[0, 0]
         k = torch.arange(-REACH - LAYERS // 2, REACH + LAYERS // 2 + 1, device=x.device)
         p = torch.stack([(h + k[:, None, None]), *(self.box[0, ..., i].expand(len(k), -1, -1) - self.mid[i] for i in (1, 2))], -1)
         flat = F.grid_sample(x[None, None], _grid(turn(p), x.shape)[None], align_corners=True)[0, 0]

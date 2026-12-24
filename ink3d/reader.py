@@ -5,8 +5,13 @@ The layers of code follow ink-detection/koine_machines and vesuvius in ScrollPri
 """
 from __future__ import annotations
 
+import hashlib
+
+import requests
 import torch
 from torch import nn
+
+from .volume import DATA
 
 LAYERS = 17
 WIDTHS, BLOCKS = (32, 64, 128, 256, 320, 320), (1, 3, 4, 6, 6, 6)
@@ -63,8 +68,21 @@ class Reader(nn.Module):
         return n["task_heads"]["ink"](x)[:, 0]
 
 
-def load_reader(path, device="cuda"):
-    c = torch.load(path, map_location="cpu", weights_only=True)["model"]
+def reader_file():
+    """The published weights (138 MB), downloaded once and checked."""
+    f = DATA / "readers" / "reader-v3.pth"
+    if not f.exists():
+        r = requests.get(URL, timeout=600)
+        r.raise_for_status()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(r.content)
+    if hashlib.sha256(f.read_bytes()).hexdigest() != SHA256:
+        raise ValueError(f"{f} is not the published reader-v3")
+    return f
+
+
+def load_reader(path=None, device="cuda"):
+    c = torch.load(path or reader_file(), map_location="cpu", weights_only=True)["model"]
     m = Reader()
     m.load_state_dict({k: v for k, v in c.items() if "all_modules" not in k})
     return m.to(device).eval()

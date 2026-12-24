@@ -23,6 +23,7 @@ PAIRS = {p.scroll: p for p in [
     Pair("PHerc0500P2", "20250526151718", "20250820143440"),
     Pair("PHerc0343P", "20260304131111", "20250521134555"),
     Pair("PHerc0841", "20260319124803", "20250821151531"),
+    Pair("PHerc1447", "", "20250521151220"),  # 2027 Grand Prize scroll: only ever read, never trained on
 ]}
 
 

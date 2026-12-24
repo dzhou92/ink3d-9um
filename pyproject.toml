@@ -5,7 +5,7 @@ description = "3D ink detection for native 8-9 um scans of the Herculaneum scrol
 requires-python = ">=3.11,<3.14"
 license = { text = "MIT" }
 dependencies = [
-  "torch>=2.7", "numpy", "scipy", "numcodecs", "requests", "pyarrow", "tifffile", "imagecodecs", "pillow",
+  "torch>=2.7", "numpy", "scipy", "numcodecs", "requests", "pyarrow", "tifffile", "imagecodecs", "pillow", "zarr>=3",
 ]
 
 [[tool.uv.index]]
