@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -33,7 +34,14 @@ class Volume:
         f = self.dir / f"{c[0]}_{c[1]}_{c[2]}.npy"
         if f.exists():
             return np.load(f)
-        r = _SESSION.get(f"{self.url}/{c[0]}/{c[1]}/{c[2]}", timeout=120)
+        for wait in (2, 5, 15, 30, 60, 120, 240, None):  # ride out a dropped connection, then give up loudly
+            try:
+                r = _SESSION.get(f"{self.url}/{c[0]}/{c[1]}/{c[2]}", timeout=120)
+                break
+            except requests.exceptions.RequestException:
+                if wait is None:
+                    raise
+                time.sleep(wait)
         if r.status_code == 404:
             a = np.zeros((0,), np.uint8)
         else:

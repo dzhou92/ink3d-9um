@@ -11,6 +11,7 @@ a.add_argument("run"); a.add_argument("--steps", type=int, default=10000); a.add
 a.add_argument("--batch", type=int, default=4); a.add_argument("--lr", type=float, default=6e-4); a.add_argument("--seed", type=int, default=0)
 a.add_argument("--weights", default="PHerc0139=0.5,PHerc1667=0.35,PHercParis4=0.15")
 a.add_argument("--init", choices=("none", "stos"), default="none")
+a.add_argument("--resume", action="store_true")
 a = a.parse_args()
 VAL = (4700, 5000)  # PHerc0139 slab kept for validation, with a guard as wide as a crop on both sides
 out = Path("runs") / a.run; out.mkdir(parents=True, exist_ok=True)
@@ -24,7 +25,7 @@ for s, (_, l) in sets.items(): print(s, len(l.zyx), "voxels, ink share", round(f
 
 q, stop = queue.Queue(24), threading.Event()
 def worker(k):
-    rng = np.random.default_rng([a.seed, k])
+    rng = np.random.default_rng([a.seed, k, int(time.time()) if a.resume else 0])
     while not stop.is_set():
         s = names[rng.choice(len(names), p=probs)]
         item = crop(*sets[s], rng, a.side, rng.random() < 0.5)
@@ -62,6 +63,11 @@ else:
 ema = copy.deepcopy(net).requires_grad_(False)
 opt = torch.optim.AdamW(net.parameters(), a.lr, weight_decay=0.02, betas=(0.9, 0.98))
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.steps, pct_start=0.05, div_factor=20, final_div_factor=50)
+first = 0
+if a.resume and (out / "resume.pt").exists():
+    c = torch.load(out / "resume.pt", map_location="cuda", weights_only=True)
+    net.load_state_dict(c["net"]); ema.load_state_dict(c["ema"]); opt.load_state_dict(c["opt"]); sched.load_state_dict(c["sched"]); first = c["step"]
+    print("resumed at", first, flush=True)
 # fixed validation crops from the PHerc0139 slab no training crop can touch
 vs = {}
 if "PHerc0139" in sets:
@@ -80,7 +86,7 @@ def validate():
     return round(auc(torch.cat(S), torch.cat(Y)), 4)
 if vs: print(json.dumps({"step": 0, "val_auc": validate()}), flush=True)
 t0, acc = time.time(), []
-for step in range(1, a.steps + 1):
+for step in range(first + 1, a.steps + 1):
     b = []
     while len(b) < a.batch:
         if errs: raise errs[0]
@@ -100,4 +106,5 @@ for step in range(1, a.steps + 1):
     if vs and step % 500 == 0: print(json.dumps({"step": step, "val_auc": validate()}), flush=True)
     if step % 1000 == 0 or step == a.steps:
         torch.save({"model": ema.state_dict(), **extra, "step": step, "args": vars(a)}, out / "last.pt.tmp"); (out / "last.pt.tmp").replace(out / "last.pt")
+        torch.save({"net": net.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "step": step}, out / "resume.pt.tmp"); (out / "resume.pt.tmp").replace(out / "resume.pt")
 stop.set()
