@@ -1,56 +1,47 @@
-"""A traced sheet of the fine scan, with its 2D ink labels, placed in the coarse scan."""
+"""A labelled sheet of PHerc. 0841 that the organisers traced on the coarse scan itself.
+
+The map has one pixel per coarse voxel, the same canvas as their published 9.4 um readings. The hand labels were drawn on
+the 2.4 um canvas of the same sheet, which is this one enlarged by the published factor.
+"""
 from __future__ import annotations
+
+import json
 
 import numpy as np
 import tifffile
+import zarr
 from scipy.ndimage import map_coordinates
 
-from .data import coarse_volume
-from .register import local_shift
-from .scrolls import PAIRS, apply, published_transform, volume_path
-from .volume import DATA, Volume
+from .volume import DATA
 
-STEP = 4  # one map pixel per 4 fine pixels, about one coarse voxel
+GRID = 20  # canvas pixels per mesh point
 
 
 class Sheet:
-    """Everything on a map with one pixel per coarse voxel: position, normal, label (1 ink, 0 blank, -1 unlabelled)."""
+    """pos (z,y,x coarse voxels), normal, label (1 ink, 0 blank, -1 not marked), each per map pixel."""
 
-    def __init__(self, scroll, folder, version="_v2"):
-        d = DATA / folder
-        s = d.name
-        ink = tifffile.imread(d / f"{s}_inklabels{version}.tif")[STEP // 2::STEP, STEP // 2::STEP] > 0
-        sup = tifffile.imread(d / f"{s}_supervision_mask{version}.tif")[STEP // 2::STEP, STEP // 2::STEP] > 0
-        self.scroll, self.label = scroll, np.where(sup, ink, -1).astype(np.int8)
-        g = np.stack([tifffile.imread(d / f"{c}.tif") for c in "zyx"], -1).astype(np.float64)
-        ok = (g[..., 2] > 0) & np.isfinite(g).all(-1)
-        p = PAIRS[scroll]
-        self.m = published_transform(scroll, p.fine, p.coarse)
-        full = np.array(ink.shape) * STEP
-        r, c = np.meshgrid(*[(np.arange(n) * STEP + STEP / 2) * k / f for n, k, f in zip(ink.shape, g.shape[:2], full)], indexing="ij")
-        self.ok = map_coordinates(ok.astype(np.float32), [r, c], order=1, mode="nearest") > 0.999
-        q = apply(self.m, np.where(ok[..., None], g, 0).reshape(-1, 3)).reshape(g.shape)
-        self.pos = np.stack([map_coordinates(q[..., i], [r, c], order=1, mode="nearest") for i in range(3)], -1).astype(np.float32)
-        du, dv = np.gradient(self.pos, 8, axis=0), np.gradient(self.pos, 8, axis=1)
-        n = np.cross(du, dv)
+    def __init__(self, folder, scan="20250821151531-9.366um", fine="20260319124803-2.403um"):
+        self.dir = DATA / "segments" / folder
+        m = next((self.dir / "mesh").glob(f"*-on-{scan}.tifxyz"))
+        g = np.stack([tifffile.imread(m / f"{c}.tif") for c in "zyx"], -1).astype(np.float64)
+        ok = (g > 0).all(-1)
+        self.shape = (g.shape[0] * GRID, g.shape[1] * GRID)
+        t2 = json.loads((next((self.dir / "mesh").glob(f"*-on-{fine}-t2.tifxyz")) / "meta.json").read_text())
+        self.zoom = 1 / t2["scale"][0] / GRID  # fine canvas pixels per map pixel
+        lab = next((self.dir / "ink-labels").glob(f"*{fine.split('-')[0]}/*"))
+        ink, sup = (zarr.open_array(lab / f"{n}.zarr" / "2", mode="r")[:] > 0 for n in ("inklabels", "supervision"))
+        r, c = (np.arange(n) for n in self.shape)
+        a, b = (np.minimum((x * self.zoom / 4).astype(int), n - 1) for x, n in zip((r, c), ink.shape))
+        self.label = np.where(sup[np.ix_(a, b)], ink[np.ix_(a, b)], -1).astype(np.int8)
+        rc = np.meshgrid(r / GRID, c / GRID, indexing="ij")
+        self.ok = map_coordinates(ok.astype(np.float32), rc, order=1, mode="nearest") > 0.999
+        self.pos = np.stack([map_coordinates(g[..., i], rc, order=1, mode="nearest") for i in range(3)], -1).astype(np.float32)
+        n = np.cross(np.gradient(self.pos, 8, axis=0), np.gradient(self.pos, 8, axis=1))
         self.normal = (n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)).astype(np.float32)
 
-    def align(self, use, tile=128):
-        """Correct the published alignment tile by tile. Returns the measured shifts and correlations."""
-        p = PAIRS[self.scroll]
-        C, F = coarse_volume(self.scroll), Volume(volume_path(self.scroll, p.fine), 2)
-        rec = []
-        for a in range(0, use.shape[0], tile):
-            for b in range(0, use.shape[1], tile):
-                k = use[a:a + tile, b:b + tile]
-                if not k.any():
-                    continue
-                w = self.pos[a:a + tile, b:b + tile]
-                c = w[k][np.argmin(((w[k] - w[k].mean(0)) ** 2).sum(-1))]
-                s, peak, rival, zero = local_shift(C, F, self.m, c)
-                rec.append((a, b, *s, peak, rival, zero))
-                if peak >= 0.8 and np.abs(s).max() <= 6:
-                    w += s
-                else:
-                    use[a:a + tile, b:b + tile] = False
-        return np.array(rec, np.float32)
+    def reading(self, name):
+        """An organisers' published reading, on this map."""
+        f = next((self.dir / "ink-detection").glob(f"*{name}*.tif"))
+        v = tifffile.imread(f)
+        assert v.shape == self.shape, (name, v.shape, self.shape)
+        return v
