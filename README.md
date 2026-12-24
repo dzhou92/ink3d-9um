@@ -9,7 +9,7 @@ the raw scan:
 1. **Direction.** In a crop of 256³ voxels, measure which way the papyrus faces (structure tensor).
 2. **Follow.** Fit a curved surface through the middle of the crop that runs along the layers.
 3. **Flatten.** Resample the crop along that surface, so the layers lie flat.
-4. **Read.** Run the public 2D reader [reader-v3](https://github.com/DomRusso2/reader-v3) at 13 depths, 4 voxels apart.
+4. **Read.** Run the public 2D reader [reader-v3](https://github.com/DomRusso2/reader-v3) at 17 depths, 4 voxels apart.
    Every depth is a parallel surface, so the result is ink in 3D.
 5. **Blend** the overlapping crops into one volume that lines up with the scan.
 
@@ -25,27 +25,38 @@ letters, with 95% intervals (0.5 is guessing, 1 is perfect):
 | Method | Needs a traced sheet | s1 | s2 | s3 |
 |---|---|---|---|---|
 | Open 3D model (stos), scan enlarged 4x | no | 0.469 (0.444-0.493) | 0.546 (0.515-0.581) | 0.540 (0.512-0.566) |
-| **This method** | **no** | **0.899 (0.873-0.920)** | **0.834 (0.795-0.866)** | **0.840 (0.807-0.873)** |
-| This method, flat plane instead of following the layer | no | 0.875 (0.845-0.900) | 0.818 (0.776-0.854) | 0.830 (0.793-0.860) |
+| **This method** | **no** | **0.900 (0.874-0.920)** | **0.818 (0.778-0.852)** | **0.835 (0.798-0.866)** |
+| This method, crops 48 apart (2.4 times as many crops) | no | 0.899 (0.873-0.920) | 0.834 (0.795-0.866) | 0.840 (0.807-0.873) |
+| This method, flat plane instead of following the layer | no | 0.867 (0.833-0.893) | 0.806 (0.766-0.841) | 0.827 (0.789-0.860) |
 | ink9um | yes | 0.778 (0.754-0.809) | 0.721 (0.672-0.766) | 0.733 (0.695-0.766) |
 | reader-v3 | yes | 0.915 (0.890-0.935) | 0.855 (0.816-0.888) | 0.835 (0.800-0.872) |
 | argus-v3 | yes | 0.928 (0.908-0.945) | 0.848 (0.803-0.886) | 0.853 (0.819-0.885) |
 
-Without the sheet, the method keeps nearly all of what reader-v3 reads with it. The paired difference to reader-v3 is
--0.016 (-0.035 to 0.002), -0.022 (-0.043 to 0.000) and 0.005 (-0.010 to 0.018).
+Without the sheet, the method keeps most of what reader-v3 reads with it. The paired difference to reader-v3 is
+-0.015 (-0.035 to 0.002), -0.038 (-0.059 to -0.015) and 0.000 (-0.017 to 0.017). Following the curved layer clearly helps on
+s1 (0.033, 0.021 to 0.047); on s2 and s3 the gain is within the noise.
 
 ![s1: scan, open 3D model, this method, reader-v3 with a traced sheet, hand-marked ink](figures/0841_s1.png)
 ![s2](figures/0841_s2.png)
 ![s3](figures/0841_s3.png)
 
 **On a 2027 Grand Prize scroll.** PHerc. 1447 (8.64 µm, 116 keV), a 9 x 9 mm window of sheet w058, chosen by the published
-reader-v3 map alone. Same settings, no changes. The result correlates 0.93 with the published reader-v3 map, 0.86 with
-argus-v3 and 0.88 with reader-v4, which all had the traced sheet. No hand marks are published for this sheet, so this shows
+reader-v3 map alone. Same settings, no changes. The result correlates 0.92 with the published reader-v3 map, 0.85 with
+argus-v3 and 0.86 with reader-v4, which all had the traced sheet. No hand marks are published for this sheet, so this shows
 agreement, not correctness.
 
 ![PHerc. 1447: scan, this method, reader-v3 and argus-v3 with a traced sheet](figures/1447_w058.png)
 
-<!-- VOLUME -->
+**The 3D volume itself.** `predict_volume_follow.py` was run on a box of 896 x 768 x 768 voxels of PHerc. 0841 and the finished
+file was looked up along s1 (`check_volume.py`). AUC there is 0.881; reader-v3 with the sheet has 0.887 on the same pixels.
+The score at marked ink is highest within 4 voxels of the sheet and is back at the background level 16 voxels (0.15 mm) away.
+Below, one slice through that box, with ink scores above 0.5 in orange. Only s1's letters in it have been checked by hand.
+
+![Slice through the scan, and the same slice with the 3D ink in orange](figures/0841_section.jpg)
+
+That box took 4 minutes on an RTX 5080 (16 GB), about 10 crops a second. From the papyrus in the scans, the reserved third of
+a Grand Prize scroll should take about 5 to 20 hours on that card. This is an estimate: no whole scroll has been run yet.
+`--every 48` is the denser setting of the table.
 
 
 ## Run it
@@ -56,13 +67,13 @@ Python 3.11 to 3.13 and an NVIDIA card. Scans are read piece by piece from the o
 ```
 uv sync
 export INK3D_DATA=/path/to/cache PYTHONPATH=.
-python scripts/predict_volume_follow.py SCAN OUT.zarr --um 9.366 --box Z0 Z1 Y0 Y1 X0 X1
+python scripts/predict_volume_follow.py SCAN OUT.zarr --z Z0 Z1
 ```
 
 `SCAN` is the path of a scan in the bucket, for example `PHerc0841/volumes/20250821151531-9.366um-1.2m-113keV-masked.zarr`.
-The box is in full-size voxels; give the whole y and x range for a z-range of a whole scroll. The output is OME-Zarr on the
+`--z` is a z-range in full-size voxels, `--box Z0 Z1 Y0 Y1 X0 X1` a smaller part, and neither means the whole scan. The output is OME-Zarr on the
 scan's own grid: 0 is no papyrus, 1-255 an ink score from 0 to 1 (a ranking, not a probability). It can be interrupted and
-started again. `--centre` takes an umbilicus file; without it the middle of the scan's papyrus mask is used.
+started again, and several cards can work on different z-ranges of the same output. `--centre` takes an umbilicus file; without it the middle of the scan's papyrus mask is used.
 
 Suggested slab for looking at it: 4 voxels either side of the sheet, highest value.
 
@@ -78,7 +89,7 @@ here; s1 and s3 share 7% of their papyrus) on the 9.37 µm scan and marked lette
 - A pixel's reading is the smooth maximum of a model's logits within 4 voxels (37 µm) of the sheet.
 - AUC is over all hand-marked pixels: 0.5 is guessing, 1 is perfect. Intervals are 95%, from resampling 0.6 mm squares.
 - For the 3D methods the traced sheet only decides which crops to compute and where to look the result up. The crops lie on
-  a fixed grid, 48 voxels apart, and are not centred on the sheet.
+  a fixed grid, 64 voxels apart, and are not centred on the sheet.
 - The 2D readers' numbers are the organisers' published maps, scored on the same pixels. They had the traced sheet as input.
 
 ## Limits
@@ -104,7 +115,8 @@ These attempts are kept in `earlier/`. None of them is part of the method.
 
 - Training: none by us. reader-v3 was trained by its author; see its page for the data. It did not see PHerc. 0841 or
   PHerc. 1447, and the 3D ink prize rules list it as allowed.
-- Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841. s2 and s3 were read afterwards.
+- Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841, never at s2, s3 or PHerc. 1447. s2 and
+  s3 were scored with three spacings along the way; the spacing was still picked on s1, although s2 does better with a denser one.
 - The attempts in `earlier/` trained on PHerc. 0139, 0814, 0009B, 0500P2, 0343P, 1667 and Paris 4, never on a 2027 Grand
   Prize scroll.
 

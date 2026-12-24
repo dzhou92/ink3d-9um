@@ -52,6 +52,7 @@ def place(k, o, tot, wt):
     b = np.array(k) - HALF - o; s, e = np.maximum(b, 0), np.minimum(b + 2 * HALF, C); dst = tuple(slice(*p) for p in zip(s, e)); l, R, h = done[k]
     q = torch.stack(torch.meshgrid(*[torch.arange(i, j, device="cuda", dtype=torch.float32) + float(c - v + S) for i, j, c, v in zip(s, e, o, k)], indexing="ij"), -1)
     w = follow.locate(q, R, h); w[..., 1:] -= CUT; g = torch.exp(-(((w - centre) / spread) ** 2).sum(-1) / 2) * ((w > -0.5) & (w < size - 0.5)).all(-1)
+    g = g * ((HALF - (q - S).abs()) / 24).clamp(0.01, 1).prod(-1)  # fade out towards the faces of the cube: no seams
     v = F.grid_sample(l.cuda().float()[None, None], (w / (size - 1) * 2 - 1).flip(-1)[None], align_corners=True, padding_mode="border")[0, 0]; tot[dst] += v * g; wt[dst] += g
 
 
