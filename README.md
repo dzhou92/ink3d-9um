@@ -29,11 +29,14 @@ letters, with 95% intervals (0.5 is guessing, 1 is perfect). s1 was also used to
 |---|---|---|---|---|
 | Open 3D model (stos, made for 2.4 µm), scan enlarged 4x | no | 0.469 (0.444-0.493) | 0.546 (0.515-0.581) | 0.540 (0.512-0.566) |
 | **This method** | **no** | **0.900 (0.874-0.920)** | **0.818 (0.778-0.852)** | **0.835 (0.798-0.866)** |
-| This method, crops 48 apart, 13 depths (1.8 times as many crops) | no | 0.899 (0.873-0.920) | 0.834 (0.795-0.866) | 0.840 (0.807-0.873) |
+| This method, crops 48 apart (`--every 48`, 1.8 times as many crops) | no | 0.899 (0.873-0.920) | 0.834 (0.795-0.866) | 0.840 (0.807-0.872) |
 | This method, flat plane instead of following the layer | no | 0.867 (0.833-0.893) | 0.806 (0.766-0.841) | 0.827 (0.789-0.860) |
 | ink9um | yes | 0.778 (0.754-0.809) | 0.721 (0.672-0.766) | 0.733 (0.695-0.766) |
 | reader-v3 | yes | 0.915 (0.890-0.935) | 0.855 (0.816-0.888) | 0.835 (0.800-0.872) |
+| reader-v4 | yes | 0.899 (0.873-0.919) | 0.816 (0.774-0.851) | 0.827 (0.795-0.859) |
 | argus-v3 | yes | 0.928 (0.908-0.945) | 0.848 (0.803-0.886) | 0.853 (0.819-0.885) |
+
+All scores are in `scores/PHerc0841.json`.
 
 **How sure is this?** The three pieces hold only 18 marked letters, and s1 and s3 share some of them. Resampling whole letters
 instead of squares gives wider intervals: 0.843-0.939, 0.741-0.879 and 0.748-0.896. The marks are a person's reading of the
@@ -65,9 +68,15 @@ Below, one slice through that box, with ink scores above 0.5 in orange. Only s1'
 
 ![Slice through the scan, and the same slice with the 3D ink in orange](figures/0841_section.jpg)
 
-That box took 4 minutes on an RTX 5080 (16 GB), about 10 crops a second. From the papyrus in the scans, the reserved third of
-a Grand Prize scroll should take about 5 to 20 hours on that card. This is an estimate: no whole scroll has been run yet.
-`--every 48` gives denser crops, now with 17 depths; the row in the table was made with 13.
+That box took 4 minutes on an RTX 5080 (16 GB), about 10 crops a second.
+
+**A whole third of a Grand Prize scroll, and no text.** We ran the method unchanged on the reserved third of PHerc. 1447 (z 16198 to
+24297): 73,425 blocks of 128³ voxels, 17 hours on the same card with two restarts. Only 0.5% of the voxels score above 0.6. To look at it we laid 176 surfaces along the
+papyrus from the scan alone, and viewed the 77 that follow it over at least 35% of their area. There are blobs of the right size, but
+no row of letters. The one clear "letter" lies over a hole in the papyrus (top row). Without a proper traced sheet, faint text could
+still be there and missed.
+
+![Three places of PHerc. 1447: our 3D ink, the scan, and both together](figures/1447_places.jpg)
 
 ## Run it
 
@@ -83,13 +92,18 @@ python scripts/predict_volume_follow.py SCAN OUT.zarr --z Z0 Z1
 `SCAN` is the path of a scan in the bucket, for example `PHerc0841/volumes/20250821151531-9.366um-1.2m-113keV-masked.zarr`.
 `--z` is a z-range in full-size voxels, `--box Z0 Z1 Y0 Y1 X0 X1` a smaller part, and neither means the whole scan. The output is OME-Zarr on the
 scan's own grid: 0 is no papyrus, 1-255 an ink score from 0 to 1 (a ranking, not a probability). It can be interrupted and
-started again, and several cards can work on different z-ranges of the same output. `--centre` takes an umbilicus file; without it the middle of the scan's papyrus mask is used.
+started again, and several cards can work on different z-ranges of the same output. `--centre` takes an umbilicus file; without it the middle of the scan's papyrus mask is used. The centre lines behind our numbers
+are in `centres/`.
 
 Suggested slab for looking at it: 4 voxels either side of the sheet, highest value.
 
 To repeat the test: `fetch_sheets.py`, `prepare_sheet.py s1 20260220213127-w00` (s2 `20260221022814-auto_grown_20260220174252405`,
 s3 `20260220214732-auto_grown_20260220144552896`), `predict_sheet_follow.py s1 follow`, then
 `score_sheet.py s1 pub_reader-v3 follow`. `check_reader.py` compares the rebuilt network with the published map.
+For the stos row, put [stos-25.57m-linear-fs4.pt](https://huggingface.co/scrollprize/stos) into `$INK3D_DATA` and run `predict_sheet.py s1 stos stos`.
+For PHerc. 1447: `prepare_open_sheet.py`, then `predict_sheet_follow.py` with the same name.
+
+`python -m unittest discover tests` checks the geometry on made-up layers in a few seconds, without a graphics card, a scan or weights.
 
 ## Related work
 
@@ -131,7 +145,13 @@ here; s1 and s3 share 7% of their papyrus) on the 9.37 µm scan and marked lette
 
 ## What did not work
 
-These attempts are kept in `earlier/`. None of them is part of the method.
+None of these is part of the method. Code for the training attempts is in `earlier/`.
+
+- **Making the ink thinner afterwards.** We kept a voxel's score only where it is the highest within 6 to 10 voxels along the
+  papyrus direction, and lowered the rest. On s1 the AUC fell from 0.881 to between 0.73 and 0.81, and the share of the peak left 8 voxels
+  away stayed at about 0.6. The reader looks at 17 layers at once, so its answer has no sharp depth that could be found later.
+- **Setting air to zero** (scan grey below 70) removes the third of the high scores that lie between sheets, but the AUC along s1 falls
+  from 0.881 to 0.862, because the traced sheet itself runs through small gaps. We leave the volume as it is and suggest the mask for viewing.
 
 - **Retraining the open 2.4 µm model on coarse scans** (scans enlarged 4x, 0.3 mm windows, 3D scribble labels) reached AUC
   0.886 on a held-back slab of a training scroll and only 0.54-0.57 on PHerc. 0841. A held-back slab of a familiar scroll

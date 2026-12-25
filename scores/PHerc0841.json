@@ -1,0 +1,344 @@
+{
+ "s1": {
+  "ink9um (published map)": {
+   "auc": 0.7782,
+   "auc95": [
+    0.754,
+    0.809
+   ],
+   "blank_marked_at_half_the_ink": 0.1214,
+   "best_dice": 0.5409,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "reader-v3 (published map)": {
+   "auc": 0.9148,
+   "auc95": [
+    0.89,
+    0.935
+   ],
+   "blank_marked_at_half_the_ink": 0.0166,
+   "best_dice": 0.7298,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "argus-v3 (published map)": {
+   "auc": 0.9278,
+   "auc95": [
+    0.908,
+    0.945
+   ],
+   "blank_marked_at_half_the_ink": 0.0166,
+   "best_dice": 0.7421,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "open 3D model stos": {
+   "auc": 0.4689,
+   "auc95": [
+    0.444,
+    0.493
+   ],
+   "blank_marked_at_half_the_ink": 0.5456,
+   "best_dice": 0.3631,
+   "mean_auc": 0.4904,
+   "auc_by_depth": [
+    0.497,
+    0.498,
+    0.493,
+    0.481,
+    0.477
+   ]
+  },
+  "this method, flat plane": {
+   "auc": 0.8666,
+   "auc95": [
+    0.833,
+    0.893
+   ],
+   "blank_marked_at_half_the_ink": 0.0404,
+   "best_dice": 0.6663,
+   "mean_auc": 0.868,
+   "auc_by_depth": [
+    0.855,
+    0.866,
+    0.868,
+    0.858,
+    0.836
+   ]
+  },
+  "this method": {
+   "auc": 0.9005,
+   "auc95": [
+    0.874,
+    0.92
+   ],
+   "blank_marked_at_half_the_ink": 0.0347,
+   "best_dice": 0.6837,
+   "mean_auc": 0.9028,
+   "auc_by_depth": [
+    0.879,
+    0.9,
+    0.902,
+    0.884,
+    0.844
+   ]
+  },
+  "this method, crops 48 apart, 17 depths": {
+   "auc": 0.8991,
+   "auc95": [
+    0.873,
+    0.92
+   ],
+   "blank_marked_at_half_the_ink": 0.0329,
+   "best_dice": 0.6907,
+   "mean_auc": 0.9007,
+   "auc_by_depth": [
+    0.878,
+    0.9,
+    0.9,
+    0.88,
+    0.849
+   ]
+  },
+  "reader-v4 (published map)": {
+   "auc": 0.8995,
+   "auc95": [
+    0.873,
+    0.919
+   ],
+   "blank_marked_at_half_the_ink": 0.0264,
+   "best_dice": 0.691,
+   "mean_auc": null,
+   "auc_by_depth": null
+  }
+ },
+ "s2": {
+  "ink9um (published map)": {
+   "auc": 0.7205,
+   "auc95": [
+    0.672,
+    0.766
+   ],
+   "blank_marked_at_half_the_ink": 0.138,
+   "best_dice": 0.5087,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "reader-v3 (published map)": {
+   "auc": 0.8547,
+   "auc95": [
+    0.816,
+    0.888
+   ],
+   "blank_marked_at_half_the_ink": 0.0422,
+   "best_dice": 0.6653,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "argus-v3 (published map)": {
+   "auc": 0.8481,
+   "auc95": [
+    0.803,
+    0.886
+   ],
+   "blank_marked_at_half_the_ink": 0.0349,
+   "best_dice": 0.6731,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "open 3D model stos": {
+   "auc": 0.546,
+   "auc95": [
+    0.515,
+    0.581
+   ],
+   "blank_marked_at_half_the_ink": 0.4444,
+   "best_dice": 0.3693,
+   "mean_auc": 0.513,
+   "auc_by_depth": [
+    0.54,
+    0.518,
+    0.509,
+    0.51,
+    0.52
+   ]
+  },
+  "this method, flat plane": {
+   "auc": 0.8062,
+   "auc95": [
+    0.766,
+    0.841
+   ],
+   "blank_marked_at_half_the_ink": 0.0855,
+   "best_dice": 0.5892,
+   "mean_auc": 0.8047,
+   "auc_by_depth": [
+    0.791,
+    0.801,
+    0.804,
+    0.798,
+    0.784
+   ]
+  },
+  "this method": {
+   "auc": 0.8183,
+   "auc95": [
+    0.778,
+    0.852
+   ],
+   "blank_marked_at_half_the_ink": 0.0849,
+   "best_dice": 0.5739,
+   "mean_auc": 0.8196,
+   "auc_by_depth": [
+    0.78,
+    0.809,
+    0.819,
+    0.81,
+    0.777
+   ]
+  },
+  "this method, crops 48 apart, 17 depths": {
+   "auc": 0.8338,
+   "auc95": [
+    0.795,
+    0.866
+   ],
+   "blank_marked_at_half_the_ink": 0.0648,
+   "best_dice": 0.6129,
+   "mean_auc": 0.8358,
+   "auc_by_depth": [
+    0.801,
+    0.827,
+    0.836,
+    0.825,
+    0.788
+   ]
+  },
+  "reader-v4 (published map)": {
+   "auc": 0.8164,
+   "auc95": [
+    0.774,
+    0.851
+   ],
+   "blank_marked_at_half_the_ink": 0.0556,
+   "best_dice": 0.6228,
+   "mean_auc": null,
+   "auc_by_depth": null
+  }
+ },
+ "s3": {
+  "ink9um (published map)": {
+   "auc": 0.7332,
+   "auc95": [
+    0.695,
+    0.766
+   ],
+   "blank_marked_at_half_the_ink": 0.1909,
+   "best_dice": 0.5769,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "reader-v3 (published map)": {
+   "auc": 0.8349,
+   "auc95": [
+    0.8,
+    0.872
+   ],
+   "blank_marked_at_half_the_ink": 0.0763,
+   "best_dice": 0.6725,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "argus-v3 (published map)": {
+   "auc": 0.8526,
+   "auc95": [
+    0.819,
+    0.885
+   ],
+   "blank_marked_at_half_the_ink": 0.066,
+   "best_dice": 0.6907,
+   "mean_auc": null,
+   "auc_by_depth": null
+  },
+  "open 3D model stos": {
+   "auc": 0.5396,
+   "auc95": [
+    0.512,
+    0.566
+   ],
+   "blank_marked_at_half_the_ink": 0.4453,
+   "best_dice": 0.489,
+   "mean_auc": 0.5468,
+   "auc_by_depth": [
+    0.53,
+    0.533,
+    0.541,
+    0.548,
+    0.538
+   ]
+  },
+  "this method, flat plane": {
+   "auc": 0.8269,
+   "auc95": [
+    0.789,
+    0.86
+   ],
+   "blank_marked_at_half_the_ink": 0.0739,
+   "best_dice": 0.6581,
+   "mean_auc": 0.8259,
+   "auc_by_depth": [
+    0.807,
+    0.822,
+    0.825,
+    0.815,
+    0.791
+   ]
+  },
+  "this method": {
+   "auc": 0.8347,
+   "auc95": [
+    0.798,
+    0.866
+   ],
+   "blank_marked_at_half_the_ink": 0.0689,
+   "best_dice": 0.6567,
+   "mean_auc": 0.8341,
+   "auc_by_depth": [
+    0.812,
+    0.836,
+    0.833,
+    0.809,
+    0.773
+   ]
+  },
+  "this method, crops 48 apart, 17 depths": {
+   "auc": 0.8398,
+   "auc95": [
+    0.807,
+    0.872
+   ],
+   "blank_marked_at_half_the_ink": 0.0748,
+   "best_dice": 0.6671,
+   "mean_auc": 0.8389,
+   "auc_by_depth": [
+    0.817,
+    0.839,
+    0.838,
+    0.815,
+    0.774
+   ]
+  },
+  "reader-v4 (published map)": {
+   "auc": 0.827,
+   "auc95": [
+    0.795,
+    0.859
+   ],
+   "blank_marked_at_half_the_ink": 0.0934,
+   "best_dice": 0.654,
+   "mean_auc": null,
+   "auc_by_depth": null
+  }
+ }
+}
