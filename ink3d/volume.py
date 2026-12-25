@@ -17,12 +17,17 @@ _SESSION.mount("https://", requests.adapters.HTTPAdapter(pool_connections=4, poo
 
 
 class Volume:
-    """One level of an uncompressed uint8 zarr v2 scan. Missing chunks are zero, as in the format."""
+    """One level of a uint8 scan. Missing chunks are zero, as in the format.
+
+    Reads the bucket's uncompressed zarr v2 scans, and its zarr v3 scans packed with the organisers' vc-delta3d (pip install vc-delta3d)."""
 
     def __init__(self, path: str, level: int = 0):
         self.url = f"{BUCKET}/{path}/{level}"
         self.dir = DATA / "chunks" / path / str(level)
+        self.index = None
         meta = _SESSION.get(self.url + "/.zarray", timeout=60)
+        if meta.status_code == 404:
+            return self._packed(_SESSION.get(self.url + "/zarr.json", timeout=60))
         meta.raise_for_status()
         meta = meta.json()
         if meta["compressor"] is not None or meta["dtype"] != "|u1" or meta["dimension_separator"] != "/":
@@ -30,10 +35,52 @@ class Volume:
         self.shape = tuple(meta["shape"])
         self.chunk = tuple(meta["chunks"])
 
+    def _packed(self, meta):
+        meta.raise_for_status()
+        meta = meta.json()
+        c = meta["codecs"][0]["configuration"] if meta["codecs"][0]["name"] == "sharding_indexed" else {}
+        if meta["data_type"] != "uint8" or [k["name"] for k in c.get("codecs", [])] != ["bytes", "vc-delta3d"] or c.get("index_location", "end") != "end":
+            raise ValueError(f"unsupported zarr layout: {meta}")
+        self.shape, self.chunk, self.index = tuple(meta["shape"]), tuple(c["chunk_shape"]), {}
+        self.per = tuple(a // b for a, b in zip(meta["chunk_grid"]["configuration"]["chunk_shape"], self.chunk))  # small chunks in one file
+        self.tail = 16 * int(np.prod(self.per)) + 4  # the list of small chunks at the end of a file, and its checksum
+
+    def _part(self, name, span):
+        for wait in (2, 5, 15, 30, 60, 120, 240, None):
+            try:
+                r = _SESSION.get(f"{self.url}/c/{name}", headers={"Range": f"bytes={span}"}, timeout=120)
+                if r.status_code == 404:
+                    return None
+                r.raise_for_status()
+                return r.content
+            except requests.exceptions.RequestException:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+
+    def _unpack(self, c):
+        """One small chunk of a packed scan."""
+        from vc_delta3d import decompress
+        file, inner = zip(*(divmod(a, n) for a, n in zip(c, self.per)))
+        name = "/".join(map(str, file))
+        if name not in self.index:
+            t = self._part(name, f"-{self.tail}")
+            if t is not None and len(t) != self.tail:
+                raise ValueError(f"{name}: list of chunks is {len(t)} bytes, not {self.tail}")
+            self.index[name] = None if t is None else np.frombuffer(t[:-4], "<u8").reshape(*self.per, 2)
+        if self.index[name] is None:
+            return np.zeros((0,), np.uint8)
+        start, size = (int(v) for v in self.index[name][inner])
+        if start == 2**64 - 1:
+            return np.zeros((0,), np.uint8)
+        return np.frombuffer(decompress(self._part(name, f"{start}-{start + size - 1}"), int(np.prod(self.chunk))), np.uint8).reshape(self.chunk)
+
     def _load(self, c):
         f = self.dir / f"{c[0]}_{c[1]}_{c[2]}.npy"
         if f.exists():
             return np.load(f)
+        if self.index is not None:
+            return self._keep(f, self._unpack(c))
         for wait in (2, 5, 15, 30, 60, 120, 240, None):  # ride out a dropped connection, then give up loudly
             try:
                 r = _SESSION.get(f"{self.url}/{c[0]}/{c[1]}/{c[2]}", timeout=120)
@@ -47,6 +94,9 @@ class Volume:
         else:
             r.raise_for_status()  # a failed download must never pass for empty papyrus
             a = np.frombuffer(r.content, np.uint8).reshape(self.chunk)
+        return self._keep(f, a)
+
+    def _keep(self, f, a):
         self.dir.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(f".{os.getpid()}.{id(a)}.tmp.npy")
         np.save(tmp, a)
