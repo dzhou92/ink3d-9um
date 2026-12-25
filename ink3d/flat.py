@@ -3,6 +3,7 @@
 A window is DEPTH x SIDE x SIDE voxels; its first axis is the local normal of the papyrus. In training the normal comes from
 the labelled sheet, with some tilt added. On a new scan it is measured from the scan (structure tensor): no traced sheet.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -23,7 +24,11 @@ def frame(normal, rng=None, tilt=0.0):
     return np.stack([n, u, np.cross(n, u)])
 
 
-_G = np.stack(np.meshgrid(*[np.arange(k) - (k - 1) / 2 for k in (DEPTH, SIDE, SIDE)], indexing="ij"), -1).reshape(-1, 3).astype(np.float32)
+_G = (
+    np.stack(np.meshgrid(*[np.arange(k) - (k - 1) / 2 for k in (DEPTH, SIDE, SIDE)], indexing="ij"), -1)
+    .reshape(-1, 3)
+    .astype(np.float32)
+)
 
 
 def window(vol, centre, R):

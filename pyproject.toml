@@ -2,10 +2,10 @@
 name = "ink3d-9um"
 version = "0.1.0"
 description = "3D ink detection for native 8-9 um scans of the Herculaneum scrolls"
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "MIT" }
 dependencies = [
-  "torch>=2.7", "numpy", "scipy", "numcodecs", "requests", "pyarrow", "tifffile", "imagecodecs", "pillow", "zarr>=3",
+  "torch>=2.7", "numpy", "scipy", "numcodecs", "requests", "pyarrow", "tifffile", "imagecodecs", "pillow", "zarr>=3", "vc-delta3d",
 ]
 
 [[tool.uv.index]]

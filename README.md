@@ -17,7 +17,10 @@ Nothing is trained here: the reading skill is reader-v3's, by Domenico Russo (MI
 sheet. The same settings are used for every scroll. The only thing used from outside a crop is a rough centre line of the
 scroll, to tell the inner face of the papyrus from the outer one.
 
-**We are not the first with this idea.** Several people published the same approach in December 2026, most of them before us;
+**New on Dec 25, 2026: [eleven sheets of a Grand Prize scroll, put back in place](#eleven-sheets-of-pherc-1447-put-back-in-place).** Eleven published sheets
+of PHerc. 1447 did not fit their scan, so ink read with them meant nothing. Here they are corrected, ready to use on two scans, with ink readings that come back in both.
+
+**We are not the first with the 3D ink idea.** Several people published the same approach in December 2026, most of them before us;
 see [Related work](#related-work). This is an independent, small version of it, with its tests and its failures written down.
 
 ## Results
@@ -97,8 +100,8 @@ We ran it on every published sheet that comes with coordinates on an 8-10 µm sc
 | **PHerc. 1447** | **18** | **7** | **0** | **11** |
 
 **The eleven automatic sheets of PHerc. 1447 from May 2, 2025 do not match the scan they are published for** (`20250521151220`). They meet the layers at 50 to 79 degrees,
-while the seven later sheets lie at 4 to 7. We cannot say whether the tracing or the placing on this scan went wrong. Ink found on those eleven, or
-labels drawn on them, should not be used with this scan. In the picture the orange line is the sheet: two of the eleven on the left, two later ones on the right.
+while the seven later sheets lie at 4 to 7. Do not use the published files with this scan. [The next part](#eleven-sheets-of-pherc-1447-put-back-in-place) says why, and gives
+corrected ones. In the picture the orange line is the sheet: two of the eleven on the left, two later ones on the right.
 
 ![Four sheets of PHerc. 1447 in a slice of the scan](figures/1447_traces.jpg)
 
@@ -114,9 +117,80 @@ python scripts/draw_trace.py SCAN OUT.jpg MESH   # the picture
 python scripts/check_all_traces.py OUT.csv       # everything, a few hours
 ```
 
+## Eleven sheets of PHerc. 1447, put back in place
+
+PHerc. 1447 is on the 2027 Grand Prize list and has 18 published sheets. Eleven of them, 38 cm² in all, could not be used: they run across the papyrus.
+
+**Why.** The catalogue lists them as traced on scan `20250521151220`. They were traced on May 2, 2025, and that scan was made on May 9. Their points fit an
+earlier scan with voxels of about 7.9 µm and the other way up, and the published files were never moved over.
+
+**What we did.** We found where each sheet belongs by comparing the scan with itself along the sheet, without any ink model, and moved it there.
+All eleven now follow the papyrus, at 3.4 to 4.6 degrees.
+
+![A slice of PHerc. 1447 with the sheets as published, and after the correction](figures/1447_moved.jpg)
+
+**Ready to use:** `sheets1447/may` holds the eleven sheets for scan `20250521151220` (made May 2025, 8.64 µm), and `sheets1447/dec` for scan `20261223111419`
+(made December 2026, 8.139 µm). Both are tifxyz.
+
+**From one scan to the other.** `scores/1447_may_to_dec.json` takes any point of the May 2025 scan to the December 2026 scan, so other sheets, labels and volumes can be moved too. One straight
+transform is not enough: between about z 3,000 and 7,000 it misses by 30 to 37 voxels, about 0.3 mm. So there are twelve heights with a transform each, and a smooth change between them. Of the places
+left out of the fit, half are met within 0.82 voxels (7 µm) and 90% within 1.47. It was fitted between z 1,600 and 23,000; do not trust it beyond.
+[villa issue 3139](https://github.com/ScrollPrize/villa/issues/3139) has transforms for ten other new volumes and leaves this scan out.
+
+### Ink readings on them, in two scans
+
+We read each corrected sheet with three public ink readers, in both scans. The two scans were made 19 months apart, with another energy and another voxel size. If a reading
+came from scan noise, it would not come back in the other scan.
+
+![Sheet 20250502183421: read in both scans, on the neighbouring papyrus, and close up](figures/1447_two_scans.png)
+
+*Sheet `20250502183421`, turned the right way up; dark is a high ink score. Top: reader-v3 in both scans, and in the December scan 24 voxels to one side of the sheet. Bottom: the same place closer, and with ink_9um.*
+
+| Sheet | cm² | Angle, published | Angle, corrected | Scored as ink, May | December | reader-v3 | reader-v4 | ink_9um | 0.2 mm to either side |
+|---|---|---|---|---|---|---|---|---|---|
+| `20250502180708` | 2.8 | 79° | 3.6° | 16% | 16% | 0.82 | 0.82 | 0.63 | 0.03, -0.07 |
+| `20250502180748` | 2.4 | 50° | 3.4° | 62% | 60% | 0.89 | 0.88 | 0.73 | 0.16, 0.05 |
+| `20250502182142` | 2.9 | 50° | 3.4° | 16% | 11% | 0.77 | 0.78 | 0.56 | -0.01, 0.05 |
+| `20250502182456` | 4.5 | 53° | 4.6° | 18% | 16% | 0.84 | 0.79 | 0.64 | -0.01, 0.09 |
+| `20250502183138` | 1.9 | 53° | 3.7° | 17% | 18% | 0.80 | 0.84 | 0.62 | 0.14, 0.07 |
+| `20250502183421` | 4.2 | 51° | 3.8° | 21% | 19% | 0.85 | 0.88 | 0.67 | 0.02, 0.06 |
+| `20250502184201` | 3.5 | 72° | 4.0° | 1% | 1% | 0.56 | 0.59 | 0.45 | 0.06, -0.12 |
+| `20250502184658` | 4.2 | 56° | 4.1° | 16% | 14% | 0.82 | 0.84 | 0.59 | -0.03, -0.13 |
+| `20250502184845` | 4.8 | 68° | 3.8° | 10% | 8% | 0.76 | 0.76 | 0.53 | -0.05, -0.03 |
+| `20250502185519` | 3.7 | 68° | 4.0° | 20% | 18% | 0.81 | 0.82 | 0.64 | 0.14, -0.01 |
+| `20250502205333` | 3.4 | 69° | 3.5° | 5% | 6% | 0.81 | 0.81 | 0.59 | 0.05, 0.09 |
+| `w058`, a part, for comparison | 3.5 | | | 14% | 10% | 0.84 | | | -0.08 |
+
+The three reader columns give the correlation between the May and the December reading. The last column is a control: reader-v3 in the December scan, 24 voxels (0.2 mm) to one side of the sheet and then to the other,
+against the May reading of the sheet itself. `w058` is one of the organisers' own later sheets, with letters marked by hand.
+
+**What this shows**
+
+- The readings come back: 0.81 for the middle sheet with reader-v3, 0.82 with reader-v4 and 0.62 with ink_9um. For `w058` it is 0.84.
+- The match comes from this layer of papyrus and not from our method, the sheet's outline or its holes. On the next papyrus it is gone: between -0.13 and 0.16.
+- The match of the two scans used the scans only, never an ink reading.
+
+**What it does not show**
+
+- **We do not claim any letters.** `20250502183421` has strokes that look like writing, and `20250502185519` has a few. No papyrologist has looked at them.
+- Coming back in a second scan does not prove ink. Papyrus has texture, both scans show the same texture (their greys correlate at 0.92), and a reader that takes texture for ink does so twice.
+- The readers do not agree fully. reader-v3 and reader-v4 are close relatives (0.79). reader-v3 and ink_9um, trained by different people on partly the same labels, correlate at 0.21 to 0.58, 0.38 for the middle sheet.
+- `20250502180748` is dark over 60% of its area. That is far too much for writing. `20250502184201` is nearly empty, and its few marks agree least.
+- Ten of the eleven lie in the innermost turns of the scroll. The sheets have holes, and we did not check whether they jump between layers.
+
+```
+python scripts/move_sheets_1447.py OUT_FOLDER                       # the published sheets, corrected for the May scan
+python scripts/match_two_scans.py SCAN_A SCAN_B OUT.json --bands 12 # where each point of one scan lies in another
+python scripts/match_two_scans.py --move OUT.json MESH NEW_MESH     # carry a sheet over
+python scripts/read_traced_sheet.py SCAN MESH OUT --reader reader-v3 reader-v4 ink_9um   # read a sheet; --shift 24 for the control
+python scripts/compare_readings.py FOLDER_A FOLDER_B                # how alike two readings are
+```
+
+These scripts work for other scrolls too, and read the new packed `.vcd3d.zarr` scans directly. The transforms of the single sheets are in `scores/1447_moves.json`, all numbers above in `scores/1447_two_scans.json`.
+
 ## Run it
 
-Python 3.11 to 3.13 and an NVIDIA card. Scans are read piece by piece from the open data bucket, and the reader's weights
+Python 3.12 or 3.13 and an NVIDIA card. Scans are read piece by piece from the open data bucket, and the reader's weights
 (138 MB) are downloaded once and checked.
 
 ```
@@ -217,6 +291,7 @@ None of these is part of the method. Code for the training attempts is in `earli
 - Code: MIT. `ink3d/reader.py` follows the organisers' network code (MIT, ScrollPrize/villa, licence in
   `third_party/koine_machines`). `third_party/stos` is their 3D ink network (MIT).
 - reader-v3 weights: Domenico Russo, MIT. Downloaded, not copied here.
+- reader-v4 (Domenico Russo) and ink_9um (Vesuvius Challenge) are downloaded the same way when asked for.
 - Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
-  `figures/` is made from them and is shared under CC BY-NC 4.0 too.
-- Most of the code and text was written by an AI model (Claude, by Anthropic), directed by the author.
+  `figures/` and the corrected sheets in `sheets1447/` are made from them and are shared under CC BY-NC 4.0 too.
+- Code and text were written with an AI model (Claude, by Anthropic), directed by the author.

@@ -3,6 +3,7 @@
 At a point of the sheet, the direction of the papyrus layers is taken from a cube of 48 voxels round it (structure tensor),
 and compared with the sheet's own normal. 0 degrees: the sheet lies along the layer. 90 degrees: it cuts straight across.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -20,7 +21,7 @@ def layer(x):
     g = np.stack(np.gradient(gaussian_filter(x, 1)))
     g[:, x == 0] = 0
     r = np.stack(np.indices(x.shape), -1) - (np.array(x.shape) - 1) / 2
-    w = np.exp(-(r ** 2).sum(-1) / (2 * WIDE ** 2))
+    w = np.exp(-(r**2).sum(-1) / (2 * WIDE**2))
     e, v = np.linalg.eigh(np.einsum("aijk,bijk,ijk->ab", g, g, w))
     return v[:, 2], 1 - e[1] / max(e[2], 1e-9)
 
@@ -60,5 +61,13 @@ def summary(a):
     if len(a) < 20:
         return {"points": len(a), "verdict": "too few points with papyrus"}
     m, near = float(np.median(a)), float((a < 20).mean())
-    verdict = "follows the papyrus" if near >= 0.8 else "leaves the papyrus in places" if near >= 0.4 else "cuts across the layers"
-    return {"points": len(a), "middle_angle": round(m, 1), "within_20_degrees": round(near, 2), "over_45_degrees": round(float((a > 45).mean()), 2), "verdict": verdict}
+    verdict = (
+        "follows the papyrus" if near >= 0.8 else "leaves the papyrus in places" if near >= 0.4 else "cuts across the layers"
+    )
+    return {
+        "points": len(a),
+        "middle_angle": round(m, 1),
+        "within_20_degrees": round(near, 2),
+        "over_45_degrees": round(float((a > 45).mean()), 2),
+        "verdict": verdict,
+    }

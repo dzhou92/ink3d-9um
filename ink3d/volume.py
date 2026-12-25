@@ -1,4 +1,5 @@
 """Read crops of public scroll scans, keeping only the chunks that are needed on disk."""
+
 from __future__ import annotations
 
 import os
@@ -19,7 +20,8 @@ _SESSION.mount("https://", requests.adapters.HTTPAdapter(pool_connections=4, poo
 class Volume:
     """One level of a uint8 scan. Missing chunks are zero, as in the format.
 
-    Reads the bucket's uncompressed zarr v2 scans, and its zarr v3 scans packed with the organisers' vc-delta3d (pip install vc-delta3d)."""
+    Reads the bucket's uncompressed zarr v2 scans, and its zarr v3 scans packed with the organisers' vc-delta3d (pip install vc-delta3d).
+    """
 
     def __init__(self, path: str, level: int = 0):
         self.url = f"{BUCKET}/{path}/{level}"
@@ -39,10 +41,16 @@ class Volume:
         meta.raise_for_status()
         meta = meta.json()
         c = meta["codecs"][0]["configuration"] if meta["codecs"][0]["name"] == "sharding_indexed" else {}
-        if meta["data_type"] != "uint8" or [k["name"] for k in c.get("codecs", [])] != ["bytes", "vc-delta3d"] or c.get("index_location", "end") != "end":
+        if (
+            meta["data_type"] != "uint8"
+            or [k["name"] for k in c.get("codecs", [])] != ["bytes", "vc-delta3d"]
+            or c.get("index_location", "end") != "end"
+        ):
             raise ValueError(f"unsupported zarr layout: {meta}")
         self.shape, self.chunk, self.index = tuple(meta["shape"]), tuple(c["chunk_shape"]), {}
-        self.per = tuple(a // b for a, b in zip(meta["chunk_grid"]["configuration"]["chunk_shape"], self.chunk))  # small chunks in one file
+        self.per = tuple(
+            a // b for a, b in zip(meta["chunk_grid"]["configuration"]["chunk_shape"], self.chunk)
+        )  # small chunks in one file
         self.tail = 16 * int(np.prod(self.per)) + 4  # the list of small chunks at the end of a file, and its checksum
 
     def _part(self, name, span):
@@ -61,6 +69,7 @@ class Volume:
     def _unpack(self, c):
         """One small chunk of a packed scan."""
         from vc_delta3d import decompress
+
         file, inner = zip(*(divmod(a, n) for a, n in zip(c, self.per)))
         name = "/".join(map(str, file))
         if name not in self.index:
@@ -73,7 +82,9 @@ class Volume:
         start, size = (int(v) for v in self.index[name][inner])
         if start == 2**64 - 1:
             return np.zeros((0,), np.uint8)
-        return np.frombuffer(decompress(self._part(name, f"{start}-{start + size - 1}"), int(np.prod(self.chunk))), np.uint8).reshape(self.chunk)
+        return np.frombuffer(
+            decompress(self._part(name, f"{start}-{start + size - 1}"), int(np.prod(self.chunk))), np.uint8
+        ).reshape(self.chunk)
 
     def _load(self, c):
         f = self.dir / f"{c[0]}_{c[1]}_{c[2]}.npy"
@@ -120,9 +131,12 @@ class Volume:
         if (a >= b).any():
             return out
         c = np.asarray(self.chunk)
-        ids = [(z, y, x) for z in range(a[0] // c[0], (b[0] - 1) // c[0] + 1)
-               for y in range(a[1] // c[1], (b[1] - 1) // c[1] + 1)
-               for x in range(a[2] // c[2], (b[2] - 1) // c[2] + 1)]
+        ids = [
+            (z, y, x)
+            for z in range(a[0] // c[0], (b[0] - 1) // c[0] + 1)
+            for y in range(a[1] // c[1], (b[1] - 1) // c[1] + 1)
+            for x in range(a[2] // c[2], (b[2] - 1) // c[2] + 1)
+        ]
         for i, block in zip(ids, _POOL.map(self._load, ids)):
             if not block.size:
                 continue

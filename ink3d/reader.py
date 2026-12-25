@@ -4,6 +4,7 @@ their weights without extra packages. All three have the same layers and differ 
 Input: 17 layers across the papyrus at one coarse voxel each. Output: one ink logit per pixel.
 The layers of code follow ink-detection/koine_machines and vesuvius in ScrollPrize/villa (MIT).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -29,9 +30,24 @@ class Weights:
 
 HUB = "https://huggingface.co"
 READERS = {
-    "reader-v3": Weights(f"{HUB}/domenicor046/reader-v3/resolve/main/reader-v3.pth", "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a", 384, 192),
-    "reader-v4": Weights(f"{HUB}/domenicor046/reader-v4/resolve/main/reader-v4.pth", "d3bf96b910916d0a9653aaaf11d6033cbc17b3db32c0130a56084917fab8fecb", 384, 192),
-    "ink_9um": Weights(f"{HUB}/scrollprize/ink_9um/resolve/main/hybrid_3d2d-seed43/step-020000.pth", "b89b2ebcf49d71712c6c38631eec2306966c1602e80aa6f32a1d6123b0bdf1c9", 128, 32),
+    "reader-v3": Weights(
+        f"{HUB}/domenicor046/reader-v3/resolve/main/reader-v3.pth",
+        "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+        384,
+        192,
+    ),
+    "reader-v4": Weights(
+        f"{HUB}/domenicor046/reader-v4/resolve/main/reader-v4.pth",
+        "d3bf96b910916d0a9653aaaf11d6033cbc17b3db32c0130a56084917fab8fecb",
+        384,
+        192,
+    ),
+    "ink_9um": Weights(
+        f"{HUB}/scrollprize/ink_9um/resolve/main/hybrid_3d2d-seed43/step-020000.pth",
+        "b89b2ebcf49d71712c6c38631eec2306966c1602e80aa6f32a1d6123b0bdf1c9",
+        128,
+        32,
+    ),
 }
 
 
@@ -50,7 +66,11 @@ class Res(nn.Module):
     def __init__(self, a, b, stride=1):
         super().__init__()
         self.conv1, self.conv2 = ConvNorm(a, b, stride=stride), ConvNorm(b, b, act=False)
-        self.skip = nn.Sequential(nn.AvgPool2d(stride) if stride > 1 else nn.Identity(), ConvNorm(a, b, 1, act=False, bias=False)) if a != b else nn.AvgPool2d(stride) if stride > 1 else nn.Identity()
+        self.skip = (
+            nn.Sequential(nn.AvgPool2d(stride) if stride > 1 else nn.Identity(), ConvNorm(a, b, 1, act=False, bias=False))
+            if a != b
+            else nn.AvgPool2d(stride) if stride > 1 else nn.Identity()
+        )
 
     def forward(self, x):
         return nn.functional.leaky_relu(self.conv2(self.conv1(x)) + self.skip(x), 0.01)
@@ -62,11 +82,23 @@ class Reader(nn.Module):
         f = lambda a, b: [nn.Conv3d(a, b, 3, padding=1, bias=False), nn.InstanceNorm3d(b, affine=True), nn.LeakyReLU(0.01)]
         self.depth_fusion = nn.ModuleDict({"features": nn.Sequential(*f(1, c), *f(c, c)), "attention_logits": nn.Conv3d(c, 1, 1)})
         W = WIDTHS
-        stages = [nn.ModuleDict({"blocks": nn.Sequential(Res(W[max(i - 1, 0)], w, 2 if i else 1), *[Res(w, w) for _ in range(n - 1)])}) for i, (w, n) in enumerate(zip(W, BLOCKS))]
-        enc = nn.ModuleDict({"stem": nn.ModuleDict({"convs": nn.Sequential(ConvNorm(2 * c, W[0]))}), "stages": nn.ModuleList(stages)})
+        stages = [
+            nn.ModuleDict({"blocks": nn.Sequential(Res(W[max(i - 1, 0)], w, 2 if i else 1), *[Res(w, w) for _ in range(n - 1)])})
+            for i, (w, n) in enumerate(zip(W, BLOCKS))
+        ]
+        enc = nn.ModuleDict(
+            {"stem": nn.ModuleDict({"convs": nn.Sequential(ConvNorm(2 * c, W[0]))}), "stages": nn.ModuleList(stages)}
+        )
         up = list(zip(W[::-1][:-1], W[::-1][1:]))
-        dec = nn.ModuleDict({"transpconvs": nn.ModuleList(nn.ConvTranspose2d(a, b, 2, 2) for a, b in up), "stages": nn.ModuleList(nn.ModuleDict({"convs": nn.Sequential(ConvNorm(2 * b, b))}) for _, b in up)})
-        self.network = nn.ModuleDict({"shared_encoder": enc, "shared_decoder": dec, "task_heads": nn.ModuleDict({"ink": nn.Conv2d(W[0], 1, 1)})})
+        dec = nn.ModuleDict(
+            {
+                "transpconvs": nn.ModuleList(nn.ConvTranspose2d(a, b, 2, 2) for a, b in up),
+                "stages": nn.ModuleList(nn.ModuleDict({"convs": nn.Sequential(ConvNorm(2 * b, b))}) for _, b in up),
+            }
+        )
+        self.network = nn.ModuleDict(
+            {"shared_encoder": enc, "shared_decoder": dec, "task_heads": nn.ModuleDict({"ink": nn.Conv2d(W[0], 1, 1)})}
+        )
 
     def forward(self, x):
         """x: B, LAYERS, H, W, already normalised; H and W multiples of 32. Returns B, H, W logits."""

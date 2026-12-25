@@ -3,6 +3,7 @@
 A scroll can bend between two scans, so one affine transform may not do. `Transform` holds one for every few thousand layers and
 goes smoothly from each to the next. Points are (z, y, x) in full-size voxels, from scan A to scan B.
 """
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,12 @@ class Transform:
 
     def move(self, points):
         p = np.asarray(points, float).reshape(-1, 3)
-        out = np.concatenate([np.einsum("nij,nj->ni", self.at(q[:, 0]), np.c_[q, np.ones(len(q))]) for q in np.array_split(p, len(p) // 500_000 + 1)])
+        out = np.concatenate(
+            [
+                np.einsum("nij,nj->ni", self.at(q[:, 0]), np.c_[q, np.ones(len(q))])
+                for q in np.array_split(p, len(p) // 500_000 + 1)
+            ]
+        )
         return out.reshape(np.shape(points))
 
     def size(self):
@@ -42,7 +48,19 @@ class Transform:
         return float(np.mean([np.cbrt(abs(np.linalg.det(m[:, :3]))) for m in self.matrices]))
 
     def save(self, file, **about):
-        Path(file).write_text(json.dumps({**about, "axes": "z, y, x", "heights": self.heights.round(1).tolist(), "matrices": self.matrices.round(7).tolist()}, indent=1) + "\n", encoding="utf-8")
+        Path(file).write_text(
+            json.dumps(
+                {
+                    **about,
+                    "axes": "z, y, x",
+                    "heights": self.heights.round(1).tolist(),
+                    "matrices": self.matrices.round(7).tolist(),
+                },
+                indent=1,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
     @classmethod
     def load(cls, file):
@@ -80,12 +98,16 @@ def coarse(path_a, path_b, size, level=5, points=60_000, steps=1500, say=print):
     tries, height = [], b.shape[0] // 6
     for upside_down in (False, True):
         for degrees in range(0, 360, 3):
-            q = (p - mid_a) @ torch.tensor(turn(np.radians(degrees), upside_down), device=GPU, dtype=torch.float32).T * size + mid_b
+            q = (p - mid_a) @ torch.tensor(
+                turn(np.radians(degrees), upside_down), device=GPU, dtype=torch.float32
+            ).T * size + mid_b
             for dz in range(-height, height + 1, 6):
                 tries.append((float(agreement(q + torch.tensor([dz, 0, 0], device=GPU))), degrees, upside_down, dz))
     tries.sort(reverse=True)
     other = next(t for t in tries if t[2] != tries[0][2] or 20 < abs(t[1] - tries[0][1]) < 340)
-    say(f"best agreement {tries[0][0]:.3f}: turned {tries[0][1]} degrees, {'upside down' if tries[0][2] else 'same way up'}; best quite different one {other[0]:.3f}")
+    say(
+        f"best agreement {tries[0][0]:.3f}: turned {tries[0][1]} degrees, {'upside down' if tries[0][2] else 'same way up'}; best quite different one {other[0]:.3f}"
+    )
     m = torch.tensor(turn(np.radians(tries[0][1]), tries[0][2]) * size, device=GPU, dtype=torch.float32, requires_grad=True)
     t = torch.tensor([float(tries[0][3]), 0, 0], device=GPU, requires_grad=True)
     opt = torch.optim.Adam([{"params": [m], "lr": 3e-4}, {"params": [t], "lr": 0.1}])
@@ -117,7 +139,9 @@ def cubes(vol_a, vol_b, guess, points, half, reach):
         b = m[:, :3] @ (a * k + off) + m[:, 3]
         lo = np.round((b - off) / k).astype(int) - box
         y = torch.from_numpy(vol_b.read(lo, lo + 2 * box + 1)).to(GPU).float()
-        at = wide @ torch.tensor(m[:, :3], dtype=torch.float32, device=GPU).T + torch.tensor((b - off) / k - lo, dtype=torch.float32, device=GPU)
+        at = wide @ torch.tensor(m[:, :3], dtype=torch.float32, device=GPU).T + torch.tensor(
+            (b - off) / k - lo, dtype=torch.float32, device=GPU
+        )
         y = F.grid_sample(y[None, None], (at / box - 1).flip(-1)[None], align_corners=True)
         x = (x - x.mean())[None, None]
         one = torch.ones_like(x)
@@ -161,7 +185,16 @@ def evenly(points, n, rng, slabs=24):
     return points[np.concatenate([rng.choice(i, min(len(i), n // slabs), False) for i in pick if len(i)])]
 
 
-def refine(path_a, path_b, guess, points, bands=1, plan=((4, 240, 12, 8), (3, 240, 12, 10), (2, 480, 14, 14), (1, 600, 16, 6), (0, 600, 20, 5)), seed=0, say=print):
+def refine(
+    path_a,
+    path_b,
+    guess,
+    points,
+    bands=1,
+    plan=((4, 240, 12, 8), (3, 240, 12, 10), (2, 480, 14, 14), (1, 600, 16, 6), (0, 600, 20, 5)),
+    seed=0,
+    say=print,
+):
     """From coarse to fine. bands: number of heights with a transform of their own, used from the third step on.
     plan: small copy, number of cubes, half their side, how far they may move (in voxels of that copy).
     The result is measured on cubes left out of its fit."""
@@ -175,13 +208,27 @@ def refine(path_a, path_b, guess, points, bands=1, plan=((4, 240, 12, 8), (3, 24
         good = r > max(0.3, np.quantile(r, 0.1))
         a, b = a[good], b[good]
         t, use = fit(a, b, heights, 2**level)
-        say(f"small copy {level}: {use.sum()} of {len(r)} cubes used, middle miss {np.median(np.linalg.norm(t.move(a) - b, axis=1)[use]):.2f} voxels", flush=True)
+        say(
+            f"small copy {level}: {use.sum()} of {len(r)} cubes used, middle miss {np.median(np.linalg.norm(t.move(a) - b, axis=1)[use]):.2f} voxels",
+            flush=True,
+        )
     part, miss = rng.integers(5, size=len(a)), np.empty(len(a))
     for i in range(5):  # each fifth is measured with a transform fitted to the other four
-        miss[part == i] = np.linalg.norm(fit(a[part != i], b[part != i], heights, 1.0)[0].move(a[part == i]) - b[part == i], axis=1)
+        miss[part == i] = np.linalg.norm(
+            fit(a[part != i], b[part != i], heights, 1.0)[0].move(a[part == i]) - b[part == i], axis=1
+        )
     slabs = np.linspace(a[:, 0].min(), a[:, 0].max() + 1, 9)
-    by_height = [dict(z=[int(lo), int(hi)], cubes=int(k.sum()), middle=round(float(np.median(miss[k])), 2)) for lo, hi in zip(slabs[:-1], slabs[1:]) if (k := (a[:, 0] >= lo) & (a[:, 0] < hi)).any()]
-    report = dict(cubes=len(a), left_out_miss_middle=round(float(np.median(miss)), 2), left_out_miss_90=round(float(np.quantile(miss, 0.9)), 2), left_out_miss_by_height=by_height)
+    by_height = [
+        dict(z=[int(lo), int(hi)], cubes=int(k.sum()), middle=round(float(np.median(miss[k])), 2))
+        for lo, hi in zip(slabs[:-1], slabs[1:])
+        if (k := (a[:, 0] >= lo) & (a[:, 0] < hi)).any()
+    ]
+    report = dict(
+        cubes=len(a),
+        left_out_miss_middle=round(float(np.median(miss)), 2),
+        left_out_miss_90=round(float(np.quantile(miss, 0.9)), 2),
+        left_out_miss_by_height=by_height,
+    )
     say(report)
     return t, report, np.c_[a, b]
 

@@ -1,4 +1,5 @@
 """A rough centre line of a scroll: the middle of the scan's papyrus mask, slice by slice, from a small copy of the scan."""
+
 from __future__ import annotations
 
 import numpy as np

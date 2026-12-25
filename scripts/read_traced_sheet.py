@@ -8,6 +8,7 @@ One pixel is one voxel of the scan. Writes to OUT, for each sheet and reader:
   <sheet>.<reader>.npz   scan (middle layer), forward and reverse (ink score 0 to 255 seen from either face), seen (pixels on the sheet)
   <sheet>.<reader>.jpg   the same three pictures side by side
 """
+
 import argparse
 import time
 from pathlib import Path
@@ -26,7 +27,7 @@ a.add_argument("mesh", type=Path)
 a.add_argument("out", type=Path)
 a.add_argument("--reader", nargs="+", default=["reader-v3"], choices=list(READERS))
 a.add_argument("--shift", type=int, default=0, help="voxels above (+) or below (-) the sheet")
-a.add_argument("--memory", type=float, default=.5, help="share of the graphics card's memory to use at most")
+a.add_argument("--memory", type=float, default=0.5, help="share of the graphics card's memory to use at most")
 a = a.parse_args()
 
 a.out.mkdir(parents=True, exist_ok=True)
@@ -43,4 +44,7 @@ for folder in [a.mesh] if (a.mesh / "x.tif").exists() else sorted(p for p in a.m
         forward, reverse = read_ink(layers, seen, name, net)
         np.savez_compressed(a.out / f"{folder.name}.{name}.npz", scan=grey, forward=forward, reverse=reverse, seen=seen)
         Image.fromarray(np.hstack([grey, bar, forward, bar, reverse])).save(a.out / f"{folder.name}.{name}.jpg", quality=88)
-        print(f"{folder.name}  {name}  {seen.shape}  share above half: forward {(forward[seen] > 127).mean():.3f}, reverse {(reverse[seen] > 127).mean():.3f}  {time.time() - start:.0f} s", flush=True)
+        print(
+            f"{folder.name}  {name}  {seen.shape}  share above half: forward {(forward[seen] > 127).mean():.3f}, reverse {(reverse[seen] > 127).mean():.3f}  {time.time() - start:.0f} s",
+            flush=True,
+        )

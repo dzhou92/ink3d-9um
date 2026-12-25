@@ -3,6 +3,7 @@
 Its output has one value per four fine voxels, so one per coarse voxel. Grey levels are matched with the
 crop's own mean and spread only: nothing from outside the crop is used.
 """
+
 from __future__ import annotations
 
 import sys
@@ -61,5 +62,6 @@ def load_any(path, device="cuda"):
     if "settings" in torch.load(path, map_location="cpu", weights_only=True):
         return load(path, device)[0]
     from .model import load as load_own, standardize
+
     net = load_own(path, device)[0]
     return lambda x: net(standardize(x)[:, None])

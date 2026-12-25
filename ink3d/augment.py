@@ -1,4 +1,5 @@
 """Random flips, axis swaps and grey-level changes, the same for voxel labels and sheet labels."""
+
 from __future__ import annotations
 
 import torch
@@ -7,7 +8,9 @@ from torch.nn import functional as F
 
 def orientation(any_way=False):
     """A random axis order and the axes to flip (as dimensions 1-3 of a batch). The scroll's axis stays along z unless any_way."""
-    return ((torch.randperm(3) + 1).tolist() if any_way else [1, 2, 3] if torch.rand(()) < 0.5 else [1, 3, 2]), [d for d in (1, 2, 3) if torch.rand(()) < 0.5]
+    return ((torch.randperm(3) + 1).tolist() if any_way else [1, 2, 3] if torch.rand(()) < 0.5 else [1, 3, 2]), [
+        d for d in (1, 2, 3) if torch.rand(()) < 0.5
+    ]
 
 
 def turn(x, o):
@@ -31,7 +34,7 @@ def grey(x):
     if torch.rand(()) < 0.5:  # the coarse scans are blurrier than a pooled fine scan
         s = float(torch.empty(()).uniform_(0.3, 1.0))
         t = torch.arange(-2, 3, device=x.device, dtype=torch.float32)
-        k = torch.exp(-t**2 / (2 * s * s))
+        k = torch.exp(-(t**2) / (2 * s * s))
         k = k / k.sum()
         v = z[:, None]
         for sh in ((5, 1, 1), (1, 5, 1), (1, 1, 5)):

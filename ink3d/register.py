@@ -1,4 +1,5 @@
 """Check, and locally correct, the published alignment between a fine and a coarse scan of one scroll."""
+
 from __future__ import annotations
 
 import numpy as np

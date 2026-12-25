@@ -6,6 +6,7 @@ FOLDER_A, FOLDER_B: what read_traced_sheet.py wrote, for meshes with the same gr
 For the inner face (reverse) it prints the correlation of the ink scores, and the share of the sheet scored above one half in A,
 in B and in both. "by chance" is the share expected in both if the two had nothing to do with each other.
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -33,7 +34,13 @@ for file in sorted(a.folders[0].glob(f"*.{a.reader}.npz")):
     both = one["seen"] & (fit(two["seen"].astype(np.uint8) * 255) > 250)
     x, y = one[a.face][both].astype(np.float32), fit(two[a.face])[both].astype(np.float32)
     p, q = x > 127, y > 127
-    rows[sheet] = dict(correlation=round(float(np.corrcoef(x, y)[0, 1]), 3), a=round(float(p.mean()), 3), b=round(float(q.mean()), 3), both=round(float((p & q).mean()), 3), by_chance=round(float(p.mean() * q.mean()), 3))
+    rows[sheet] = dict(
+        correlation=round(float(np.corrcoef(x, y)[0, 1]), 3),
+        a=round(float(p.mean()), 3),
+        b=round(float(q.mean()), 3),
+        both=round(float((p & q).mean()), 3),
+        by_chance=round(float(p.mean() * q.mean()), 3),
+    )
     print(sheet, *(f"{k} {v:.3f}" for k, v in rows[sheet].items()), sep="  ")
 print("middle correlation", round(float(np.median([r["correlation"] for r in rows.values()])), 3))
 if a.json:

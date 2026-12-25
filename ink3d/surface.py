@@ -3,6 +3,7 @@
 The map has one pixel per coarse voxel, the same canvas as their published 9.4 um readings. The hand labels were drawn on
 the 2.4 um canvas of the same sheet, tied to this one by matching both copies of the mesh in space.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -30,7 +31,10 @@ class Sheet:
         lab = next((self.dir / "ink-labels").glob(f"*{fine.split('-')[0]}/*"))
         ink, sup = (zarr.open_array(lab / f"{n}.zarr" / "2", mode="r")[:] > 0 for n in ("inklabels", "supervision"))
         r, c = (np.arange(n) for n in self.shape)
-        a, b = (np.clip(np.round((x * z + o - 1.5) / 4).astype(int), 0, n - 1) for x, z, o, n in zip((r, c), self.zoom, self.offset, ink.shape))
+        a, b = (
+            np.clip(np.round((x * z + o - 1.5) / 4).astype(int), 0, n - 1)
+            for x, z, o, n in zip((r, c), self.zoom, self.offset, ink.shape)
+        )
         self.label = np.where(sup[np.ix_(a, b)], ink[np.ix_(a, b)], -1).astype(np.int8)
         rc = np.meshgrid(r / GRID, c / GRID, indexing="ij")
         self.ok = map_coordinates(ok.astype(np.float32), rc, order=1, mode="nearest") > 0.999

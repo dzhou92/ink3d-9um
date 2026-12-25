@@ -10,6 +10,7 @@ SCAN_A, SCAN_B: paths in the open data bucket, plain or packed. The voxel sizes 
 --move: write the sheet MESH, in voxels of scan A, as NEW_MESH in voxels of scan B.
 OUT.json holds the transform and how far off it is on places left out of the fit. OUT.csv holds the matched places.
 """
+
 import argparse
 import re
 from pathlib import Path
@@ -44,4 +45,6 @@ else:
         points = papyrus_points(a.paths[0])
     t, report, pairs = refine(*a.paths[:2], guess, points, a.bands)
     t.save(a.paths[2], **{"from": a.paths[0], "to": a.paths[1], **report})
-    np.savetxt(Path(a.paths[2]).with_suffix(".csv"), pairs, "%.2f", ",", header="z in A,y in A,x in A,z in B,y in B,x in B", comments="")
+    np.savetxt(
+        Path(a.paths[2]).with_suffix(".csv"), pairs, "%.2f", ",", header="z in A,y in A,x in A,z in B,y in B,x in B", comments=""
+    )

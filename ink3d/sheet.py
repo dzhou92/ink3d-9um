@@ -1,4 +1,5 @@
 """A traced sheet (tifxyz) laid over a scan: the 17 layers along it, and what a 2D reader sees there."""
+
 from __future__ import annotations
 
 import json
@@ -31,19 +32,28 @@ def save_mesh(folder, points, valid, step, **meta):
         tifffile.imwrite(folder / f"{c}.tif", points[..., i], compression="zlib")
     p = points[valid]
     box = [p.min(0)[::-1].round(2).tolist(), p.max(0)[::-1].round(2).tolist()]
-    (folder / "meta.json").write_text(json.dumps({"format": "tifxyz", "type": "seg", "uuid": folder.name, "scale": [round(1 / step, 6)] * 2, "bbox": box, **meta}, indent=1) + "\n", encoding="utf-8")
+    (folder / "meta.json").write_text(
+        json.dumps(
+            {"format": "tifxyz", "type": "seg", "uuid": folder.name, "scale": [round(1 / step, 6)] * 2, "bbox": box, **meta},
+            indent=1,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def _points_and_normals(grid, step, rows, cols):
     """Sheet positions and unit normals at whole pixels. Straight lines between grid points; a missing corner gives NaN."""
     r0, c0 = int(rows[0] / step), int(cols[0] / step)
-    part = grid[r0:int(rows[-1] / step) + 2, c0:int(cols[-1] / step) + 2]
+    part = grid[r0 : int(rows[-1] / step) + 2, c0 : int(cols[-1] / step) + 2]
     if np.isnan(part[..., 0]).all():
         return None
     r, c = rows / step - r0, cols / step - c0
     i, j = np.minimum(r.astype(int), part.shape[0] - 2), np.minimum(c.astype(int), part.shape[1] - 2)
     u, v = (r - i)[:, None, None], (c - j)[None, :, None]
-    p = (part[i][:, j] * (1 - u) + part[i + 1][:, j] * u) * (1 - v) + (part[i][:, j + 1] * (1 - u) + part[i + 1][:, j + 1] * u) * v
+    p = (part[i][:, j] * (1 - u) + part[i + 1][:, j] * u) * (1 - v) + (
+        part[i][:, j + 1] * (1 - u) + part[i + 1][:, j + 1] * u
+    ) * v
     n = np.cross(np.gradient(p, axis=0), np.gradient(p, axis=1))
     return p, n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
@@ -63,7 +73,10 @@ def layers_along(volume, points, valid, step, shift=0, workers=12):
         got = _points_and_normals(grid, step, rows, cols)
         if got is None:
             return
-        inner = (slice(top - rows[0], top - rows[0] + min(BLOCK, height - top)), slice(left - cols[0], left - cols[0] + min(BLOCK, width - left)))
+        inner = (
+            slice(top - rows[0], top - rows[0] + min(BLOCK, height - top)),
+            slice(left - cols[0], left - cols[0] + min(BLOCK, width - left)),
+        )
         p, n = got[0][inner], got[1][inner]
         good = np.isfinite(p[..., 0]) & np.isfinite(n[..., 0])
         if not good.any():
@@ -92,17 +105,19 @@ def read_ink(layers, seen, reader="reader-v3", net=None, batch=8):
     height, width = seen.shape
     padded = np.pad(layers, ((0, 0), (0, max(tile - height, 0)), (0, max(tile - width, 0))))
     h, w = padded.shape[1:]
-    corners = [(i, j) for i in sorted({*range(0, h - tile, step), h - tile}) for j in sorted({*range(0, w - tile, step), w - tile})]
-    corners = [(i, j) for i, j in corners if (padded[LAYERS // 2, i:i + tile, j:j + tile] > 0).mean() > .1]
+    corners = [
+        (i, j) for i in sorted({*range(0, h - tile, step), h - tile}) for j in sorted({*range(0, w - tile, step), w - tile})
+    ]
+    corners = [(i, j) for i, j in corners if (padded[LAYERS // 2, i : i + tile, j : j + tile] > 0).mean() > 0.1]
     faces = []
     for stack in (padded, padded[::-1].copy()):
         stack = torch.from_numpy(stack)
         total, weight = torch.zeros(h, w).cuda(), torch.zeros(h, w).cuda()
         for k in range(0, len(corners), batch):
-            here = corners[k:k + batch]
-            score = torch.sigmoid(net(normalise(torch.stack([stack[:, i:i + tile, j:j + tile] for i, j in here]).cuda())))
+            here = corners[k : k + batch]
+            score = torch.sigmoid(net(normalise(torch.stack([stack[:, i : i + tile, j : j + tile] for i, j in here]).cuda())))
             for (i, j), s in zip(here, score):
-                total[i:i + tile, j:j + tile] += s * window
-                weight[i:i + tile, j:j + tile] += window
+                total[i : i + tile, j : j + tile] += s * window
+                weight[i : i + tile, j : j + tile] += window
         faces.append(((total / weight.clamp(min=1e-3))[:height, :width].cpu().numpy() * 255 * seen).round().astype(np.uint8))
     return faces

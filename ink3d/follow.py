@@ -7,6 +7,7 @@ Everything comes from one crop of 256^3 voxels (2.4 mm):
 4. the reader applied at a series of depths. Each depth is a parallel surface, so the result is ink in 3D.
 The only outside information is the scroll's centre line, which tells the inner face of the papyrus from the outer one.
 """
+
 from __future__ import annotations
 
 import torch
@@ -14,12 +15,12 @@ from torch.nn import functional as F
 
 from .reader import LAYERS, normalise
 
-SIDE = 256       # crop and in-plane window, voxels
-CELL = 16        # spacing of the surface's control points
-REACH = 32       # depths read on either side of the middle
-STEP = 4         # spacing of those depths
-EVERY = 64       # spacing of the crops: with REACH 32 they leave no gap
-DEEP = 48        # half depth of the turned window
+SIDE = 256  # crop and in-plane window, voxels
+CELL = 16  # spacing of the surface's control points
+REACH = 32  # depths read on either side of the middle
+STEP = 4  # spacing of those depths
+EVERY = 64  # spacing of the crops: with REACH 32 they leave no gap
+DEEP = 48  # half depth of the turned window
 
 
 def _gauss(x, s):
@@ -41,7 +42,9 @@ def _tensor(x):
 
 def _top(j):
     """Main direction and its clearness from tensors (..., 6)."""
-    m = torch.stack([j[..., 0], j[..., 3], j[..., 4], j[..., 3], j[..., 1], j[..., 5], j[..., 4], j[..., 5], j[..., 2]], -1).unflatten(-1, (3, 3))
+    m = torch.stack(
+        [j[..., 0], j[..., 3], j[..., 4], j[..., 3], j[..., 1], j[..., 5], j[..., 4], j[..., 5], j[..., 2]], -1
+    ).unflatten(-1, (3, 3))
     w, v = torch.linalg.eigh(m.double())
     return v[..., 2].float(), (1 - w[..., 1] / w[..., 2].clamp(min=1e-9)).float().clamp(0, 1)
 
@@ -74,7 +77,7 @@ class Follower:
     def direction(self, x):
         """Papyrus direction in the middle of a crop (SIDE^3 tensor)."""
         m = SIDE // 2
-        c = _gauss(x[None, None, m - 30:m + 30, m - 30:m + 30, m - 30:m + 30], 2.0)
+        c = _gauss(x[None, None, m - 30 : m + 30, m - 30 : m + 30, m - 30 : m + 30], 2.0)
         return _top(_tensor(c)[0, :, 8:-8, 8:-8, 8:-8].mean((1, 2, 3)))
 
     @staticmethod
@@ -100,10 +103,12 @@ class Follower:
         a, b = self.edges
         for _ in range(8):  # the slopes depend on where the surface runs, so repeat
             d = (h.view(self.n, self.n) + DEEP - 0.5 - 3.5) / 8
-            p = torch.stack([d, *torch.meshgrid(*[torch.arange(self.n, device=w.device, dtype=torch.float32)] * 2, indexing="ij")], -1)
+            p = torch.stack(
+                [d, *torch.meshgrid(*[torch.arange(self.n, device=w.device, dtype=torch.float32)] * 2, indexing="ij")], -1
+            )
             s = F.grid_sample(field, _grid(p, field.shape[2:])[None, None], align_corners=True, padding_mode="border")[0, :, 0]
             s, k = (s[:2] / s[2]).flatten(1), s[2].ravel()
-            e = torch.cat([(s[0, a] + s[0, b])[:self.down], (s[1, a] + s[1, b])[self.down:]]) / 2 * CELL
+            e = torch.cat([(s[0, a] + s[0, b])[: self.down], (s[1, a] + s[1, b])[self.down :]]) / 2 * CELL
             q = (k[a] * k[b]).sqrt()
             m = self.diff.T @ (self.diff * q[:, None]) + self.pin
             r = self.diff.T @ (q * e)
@@ -127,11 +132,11 @@ class Follower:
         k = torch.arange(-self.reach - LAYERS // 2, self.reach + LAYERS // 2 + 1, device=x.device)
         p = torch.stack([(h + k[:, None, None]), *(self.box[0, ..., i].expand(len(k), -1, -1) - self.mid[i] for i in (1, 2))], -1)
         flat = F.grid_sample(x[None, None], _grid(turn(p), x.shape)[None], align_corners=True)[0, 0]
-        t = torch.stack([flat[i:i + LAYERS] for i in range(0, 2 * self.reach + 1, self.step)])
+        t = torch.stack([flat[i : i + LAYERS] for i in range(0, 2 * self.reach + 1, self.step)])
         out = []
         for i in range(0, len(t), batch):
             with torch.autocast("cuda", torch.bfloat16, enabled=x.is_cuda):
-                out.append(reader(normalise(t[i:i + batch])).float())
+                out.append(reader(normalise(t[i : i + batch])).float())
         return torch.cat(out), R, h, flat
 
     def locate(self, p, R, h):

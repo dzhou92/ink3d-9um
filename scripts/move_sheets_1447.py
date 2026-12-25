@@ -7,6 +7,7 @@ scores/1447_moves.json holds one transform per sheet (rows: new z, y, x; columns
 Writes OUT_FOLDER/<sheet>/ with x.tif, y.tif, z.tif and meta.json (tifxyz) in voxels of scan 20250521151220. The results are also in sheets1447/may.
 How the transforms were found: README, "Eleven sheets of PHerc. 1447, put back in place".
 """
+
 import io
 import json
 import re

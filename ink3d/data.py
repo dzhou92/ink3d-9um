@@ -1,4 +1,5 @@
 """Labelled crops of coarse scans."""
+
 from __future__ import annotations
 
 import threading
@@ -89,5 +90,6 @@ def crop(vol, lab, rng, side, ink):
     i = lab.box(lo, side)
     p = lab.zyx[i] - lo
     tot, cnt = np.zeros((side,) * 3, np.float32), np.zeros((side,) * 3, np.float32)
-    np.add.at(tot, tuple(p.T), lab.ink[i]); np.add.at(cnt, tuple(p.T), 1)
+    np.add.at(tot, tuple(p.T), lab.ink[i])
+    np.add.at(cnt, tuple(p.T), 1)
     return x, np.where(cnt > 0, tot / np.maximum(cnt, 1), -1).astype(np.float32)
