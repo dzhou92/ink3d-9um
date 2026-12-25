@@ -1,4 +1,5 @@
-"""The public 2D-sheet reader `reader-v3` (MIT, Domenico Russo), rebuilt from its weights without extra packages.
+"""The public 2D-sheet readers `reader-v3`, `reader-v4` (MIT, Domenico Russo) and `ink_9um` (MIT, Vesuvius Challenge), rebuilt from
+their weights without extra packages. All three have the same layers and differ in training. The 3D method uses reader-v3 only.
 
 Input: 17 layers across the papyrus at one coarse voxel each. Output: one ink logit per pixel.
 The layers of code follow ink-detection/koine_machines and vesuvius in ScrollPrize/villa (MIT).
@@ -6,6 +7,7 @@ The layers of code follow ink-detection/koine_machines and vesuvius in ScrollPri
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 
 import requests
 import torch
@@ -15,8 +17,22 @@ from .volume import DATA
 
 LAYERS = 17
 WIDTHS, BLOCKS = (32, 64, 128, 256, 320, 320), (1, 3, 4, 6, 6, 6)
-URL = "https://huggingface.co/domenicor046/reader-v3/resolve/main/reader-v3.pth"
-SHA256 = "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a"
+
+
+@dataclass(frozen=True)
+class Weights:
+    url: str
+    sha256: str
+    tile: int  # side of the squares it was published to be run on
+    step: int  # from one square to the next; small squares give an answer that depends on where they fall, so they overlap more
+
+
+HUB = "https://huggingface.co"
+READERS = {
+    "reader-v3": Weights(f"{HUB}/domenicor046/reader-v3/resolve/main/reader-v3.pth", "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a", 384, 192),
+    "reader-v4": Weights(f"{HUB}/domenicor046/reader-v4/resolve/main/reader-v4.pth", "d3bf96b910916d0a9653aaaf11d6033cbc17b3db32c0130a56084917fab8fecb", 384, 192),
+    "ink_9um": Weights(f"{HUB}/scrollprize/ink_9um/resolve/main/hybrid_3d2d-seed43/step-020000.pth", "b89b2ebcf49d71712c6c38631eec2306966c1602e80aa6f32a1d6123b0bdf1c9", 128, 32),
+}
 
 
 class ConvNorm(nn.Module):
@@ -68,21 +84,21 @@ class Reader(nn.Module):
         return n["task_heads"]["ink"](x)[:, 0]
 
 
-def reader_file():
+def reader_file(name="reader-v3"):
     """The published weights (138 MB), downloaded once and checked."""
-    f = DATA / "readers" / "reader-v3.pth"
+    f, w = DATA / "readers" / f"{name}.pth", READERS[name]
     if not f.exists():
-        r = requests.get(URL, timeout=600)
+        r = requests.get(w.url, timeout=600)
         r.raise_for_status()
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_bytes(r.content)
-    if hashlib.sha256(f.read_bytes()).hexdigest() != SHA256:
-        raise ValueError(f"{f} is not the published reader-v3")
+    if hashlib.sha256(f.read_bytes()).hexdigest() != w.sha256:
+        raise ValueError(f"{f} is not the published {name}")
     return f
 
 
-def load_reader(path=None, device="cuda"):
-    c = torch.load(path or reader_file(), map_location="cpu", weights_only=True)["model"]
+def load_reader(name="reader-v3", device="cuda"):
+    c = torch.load(reader_file(name), map_location="cpu", weights_only=True)["model"]
     m = Reader()
     m.load_state_dict({k: v for k, v in c.items() if "all_modules" not in k})
     return m.to(device).eval()

@@ -78,7 +78,13 @@ class Volume:
     def _load(self, c):
         f = self.dir / f"{c[0]}_{c[1]}_{c[2]}.npy"
         if f.exists():
-            return np.load(f)
+            for wait in (0.05, 0.2, 1, 5, None):
+                try:
+                    return np.load(f)
+                except PermissionError:  # on Windows: another program is just saving this chunk
+                    if wait is None:
+                        raise
+                    time.sleep(wait)
         if self.index is not None:
             return self._keep(f, self._unpack(c))
         for wait in (2, 5, 15, 30, 60, 120, 240, None):  # ride out a dropped connection, then give up loudly

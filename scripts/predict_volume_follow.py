@@ -23,7 +23,7 @@ from ink3d.volume import DATA
 
 a = argparse.ArgumentParser(); a.add_argument("scan"); a.add_argument("out", type=Path); a.add_argument("--box", type=int, nargs=6); a.add_argument("--z", type=int, nargs=2)
 a.add_argument("--um", type=float, help="voxel size in micrometres; default: from the name of the scan")
-a.add_argument("--every", type=int, default=EVERY); a.add_argument("--centre"); a.add_argument("--reader", help="other weights of the same network; default: the published reader-v3"); a = a.parse_args()
+a.add_argument("--every", type=int, default=EVERY); a.add_argument("--centre"); a.add_argument("--reader", default="reader-v3"); a = a.parse_args()
 C, G, HALF, WIDE = 128, a.every, 64, 10  # chunk, crop spacing, half size of the cube each crop writes, chunks per column
 vol = RamCache(a.scan, 0, 3.0); box = a.box or [*(a.z or (0, vol.shape[0])), 0, vol.shape[1], 0, vol.shape[2]]; lo, hi = np.array(box[::2]), np.array(box[1::2]); um = a.um or float(re.search(r"-([\d.]+)um", a.scan).group(1)); assert (lo >= 0).all() and (hi <= vol.shape).all() and (lo < hi).all(), vol.shape
 if a.centre: c = np.loadtxt(a.centre, delimiter=",", skiprows=1) if a.centre.endswith(".csv") else np.load(a.centre); mid = lambda z: np.array([np.interp(z, c[:, 0], c[:, i]) for i in (1, 2)])

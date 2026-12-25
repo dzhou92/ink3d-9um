@@ -14,7 +14,7 @@ from ink3d.follow import EVERY, REACH, SIDE, STEP, Follower
 from ink3d.reader import load_reader
 from ink3d.scrolls import PAIRS, volume_path
 from ink3d.volume import DATA
-a = argparse.ArgumentParser(); a.add_argument("sheet"); a.add_argument("name"); a.add_argument("--every", type=int, default=EVERY); a.add_argument("--reader", help="other weights of the same network; default: the published reader-v3")
+a = argparse.ArgumentParser(); a.add_argument("sheet"); a.add_argument("name"); a.add_argument("--every", type=int, default=EVERY); a.add_argument("--reader", default="reader-v3")
 a.add_argument("--reach", type=int, default=REACH); a.add_argument("--step", type=int, default=STEP); a.add_argument("--no-curve", action="store_true", help="flat plane instead of the followed layer"); a.add_argument("--memory", type=float, default=0.3); a = a.parse_args(); torch.cuda.set_per_process_memory_fraction(a.memory); t0 = time.time()
 s = np.load(DATA / "sheets" / f"{a.sheet}.npz"); scroll = str(s["scroll"]); path = volume_path(scroll, PAIRS[scroll].coarse); vol = RamCache(path, 0, 2.0); mid = centre_line(path)
 pos, nor = s["pos"].astype(np.float32), s["normal"].astype(np.float32); D = np.arange(-4, 5, dtype=np.float32); G = a.every
