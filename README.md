@@ -109,7 +109,7 @@ in a way our reader does not support and is left out. All values are in `scores/
 ```
 python scripts/check_trace.py SCAN MESH          # one sheet, from the bucket or your own folder
 python scripts/draw_trace.py SCAN OUT.jpg MESH   # the picture
-python scripts/check_all_traces.py OUT.csv       # everything, about two hours
+python scripts/check_all_traces.py OUT.csv       # everything, a few hours
 ```
 
 ## Run it
