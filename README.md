@@ -78,6 +78,40 @@ still be there and missed.
 
 ![Three places of PHerc. 1447: our 3D ink, the scan, and both together](figures/1447_places.jpg)
 
+## Does a traced sheet follow the papyrus? A check of 212 published sheets
+
+A 2D reader can only be as good as the sheet it gets. `check_trace.py` measures that in the scan alone, with no ink model and no graphics card: at
+random points of the sheet it compares the sheet's direction with the direction of the papyrus layers round it. 0 degrees means that the sheet lies along
+the layer, and random directions would give a middle value of 60.
+
+We ran it on every published sheet that comes with coordinates on an 8-10 µm scan of the open data bucket (as of Dec 24, 2026):
+
+| Scroll | Sheets | Follow the papyrus | Leave it in places | Cut across the layers |
+|---|---|---|---|---|
+| PHerc. 0139 | 38 | 38 | 0 | 0 |
+| PHerc. 0172 | 53 | 52 | 1 | 0 |
+| PHerc. 0500P2 | 46 | 44 | 2 | 0 |
+| PHerc. 0814 | 19 | 19 | 0 | 0 |
+| PHerc. 0009B | 18 | 18 | 0 | 0 |
+| PHerc. 0343P, 0800, 0841, 0211, 0306B, 0343 | 20 | 20 | 0 | 0 |
+| **PHerc. 1447** | **18** | **7** | **0** | **11** |
+
+**The eleven automatic sheets of PHerc. 1447 from May 2, 2025 do not match the scan they are published for** (`20250521151220`). They meet the layers at 50 to 79 degrees,
+while the seven later sheets lie at 4 to 7. We cannot say whether the tracing or the placing on this scan went wrong. Ink found on those eleven, or
+labels drawn on them, should not be used with this scan. In the picture the orange line is the sheet: two of the eleven on the left, two later ones on the right.
+
+![Four sheets of PHerc. 1447 in a slice of the scan](figures/1447_traces.jpg)
+
+"Follows" means that at least 80% of the points are within 20 degrees, "cuts across" that fewer than 40% are. We looked at 40 points per sheet, and 300 for
+PHerc. 1447. The check sees direction only. A sheet that jumps to the neighbouring layer and runs on along it passes. A second scan of PHerc. 0172 is stored
+in a way our reader does not support and is left out. All values are in `scores/traces.csv`.
+
+```
+python scripts/check_trace.py SCAN MESH          # one sheet, from the bucket or your own folder
+python scripts/draw_trace.py SCAN OUT.jpg MESH   # the picture
+python scripts/check_all_traces.py OUT.csv       # everything, about two hours
+```
+
 ## Run it
 
 Python 3.11 to 3.13 and an NVIDIA card. Scans are read piece by piece from the open data bucket, and the reader's weights
