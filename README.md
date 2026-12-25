@@ -103,7 +103,9 @@ labels drawn on them, should not be used with this scan. In the picture the oran
 ![Four sheets of PHerc. 1447 in a slice of the scan](figures/1447_traces.jpg)
 
 "Follows" means that at least 80% of the points are within 20 degrees, "cuts across" that fewer than 40% are. We looked at 40 points per sheet, and 300 for
-PHerc. 1447. The check sees direction only. A sheet that jumps to the neighbouring layer and runs on along it passes. A second scan of PHerc. 0172 is stored
+PHerc. 1447. The check sees direction only. A sheet that jumps to the neighbouring layer and runs on along it passes. It also says nothing about
+the mesh itself: `20251105093211-z_dbg_gen_00320` passes here, but falls apart into 153 pieces ([villa issue 1964](https://github.com/ScrollPrize/villa/issues/1964)).
+The two checks complete each other: that report found nothing wrong with the shape of the other PHerc. 1447 meshes. A second scan of PHerc. 0172 is stored
 in a way our reader does not support and is left out. All values are in `scores/traces.csv`.
 
 ```
