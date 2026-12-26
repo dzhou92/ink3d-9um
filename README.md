@@ -61,7 +61,7 @@ s1 (0.033, 0.021 to 0.047); on s2 and s3 the gain is within the noise.
 **On a 2027 Grand Prize scroll.** PHerc. 1447 (8.64 µm, 116 keV), a 9 x 9 mm window of sheet w058, chosen by the published
 reader-v3 map alone. Same settings, no changes. The result correlates 0.92 with the published reader-v3 map, 0.85 with
 argus-v3 and 0.86 with reader-v4, which all had the traced sheet. This shows agreement, not correctness.
-Nobody has marked letters in that window; the marked part of the sheet is scored below.
+The published hand marks do not reach that window; the marked part of the sheet is scored below.
 
 ![PHerc. 1447: scan, this method, reader-v3 and argus-v3 with a traced sheet](figures/1447_w058.png)
 
@@ -80,9 +80,15 @@ on the whole strip with unchanged settings:
 | v8-in, by the author of the marks | yes | 0.862 (0.838-0.889) | 24% |
 | v8-in, tuned on two neighbouring sheets | yes | 0.846 (0.819-0.880) | 27% |
 
-This met what we had called good beforehand. **It is a tie with reader-v3, not a win:** the difference is 0.010 (-0.016 to 0.032).
+"No traced sheet" means not as input: the sheet only decides which crops to compute and where to look the result up. Intervals here come from whole letters or
+3 mm squares, whichever is wider.
+
+This met what we had called good beforehand. **It is a tie with reader-v3, not a win:** the difference is 0.010 (-0.016 to 0.032). Our method runs reader-v3
+inside, and the two maps correlate at 0.89, so this is not independent confirmation.
 
 ![The marked strip of w058: hand marks, this method, reader-v3](figures/1447_marks.png)
+
+*Dark is a high ink score; the lower half of each map is drawn white, and grey was not marked. The bar is 1 cm. The letters are the reading of the author of the marks, not ours.*
 
 What to keep in mind:
 
@@ -90,12 +96,12 @@ What to keep in mind:
 - **The marks are not independent of AI.** Their author ran ink models again and again while editing the sheets, and calls the marks "refined". No infrared
   photo exists. All models here may share a mistake with the marks.
 - **Nothing here was trained on these marks,** as far as the authors say; for argus-v3 we do not know. The `w058` in reader-v3's training list is a sheet of
-  another scroll, PHerc. 0139. But reader-v3's author had already tested on this strip (0.850 there), so only the score of our method is new.
+  another scroll, PHerc. 0139. But reader-v3's author had already tested on this strip (0.850 there), and v8-in's author on the same marks (0.862 and 0.845), so those three scores are repeats.
 - **Part of the score is knowing where the line of writing runs.** With the marks moved 3 or 5 mm in eight directions our AUC is 0.51 on average, but 0.60 to
   0.66 when they are moved along the line. For reader-v3 it is 0.58 to 0.63.
 - **The depth is not sharp here either:** 4 voxels to either side of the sheet the AUC is still 0.86 and 0.83.
 - **Where the sheet leaves the papyrus:** the two bad stretches of w058 in [villa issue 3076](https://github.com/ScrollPrize/villa/issues/3076) lie outside the marked strip.
-  In the strip 0.5% is as dark as air and 5% is darker than halfway between air and papyrus. Without those the scores change by less than 0.005.
+  In the strip 0.5% is as dark as air and 5% is darker than halfway between air and papyrus. Without those the AUCs change by less than 0.005.
 
 Only our scores and the picture are here, not the marks themselves. All numbers: `scores/1447_marks.json`.
 
@@ -381,5 +387,5 @@ None of these is part of the method. Code for the training attempts is in `earli
 - Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
   `figures/` and the corrected sheets in `sheets1447/` are made from them and are shared under CC BY-NC 4.0 too.
 - Hand marks of w058 and the two v8-in readings: [Youssef Nader](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces), CC BY-NC 4.0.
-  Not copied here, except as a small picture in `figures/1447_marks.png`, under the same licence.
+  Not copied here, except as a small picture in `figures/1447_marks.png`: redrawn on the organisers' grid, reduced, under the same licence.
 - Code and text were written with an AI model (Claude, by Anthropic), directed by the author.

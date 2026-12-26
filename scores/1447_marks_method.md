@@ -46,7 +46,7 @@ brightness within 3 voxels of the sheet, averaged over 0.3 mm, is below half of 
 
 ---
 
-## Changes and additions after the marks were opened (Dec 25, 2026, 11 PM)
+## Changes and additions after the marks were opened (Dec 25, 2026, late evening)
 
 Everything above this line is as it was committed before the download (commit fb23477).
 
@@ -55,4 +55,6 @@ Everything above this line is as it was committed before the download (commit fb
    even in the known hole of issue 3076. Two limits were added: 60% of the sheet's median, and halfway between hole and sheet.
 3. **Added:** both maps blurred by the same amounts, to see whether our score only comes from a smoother map. It does not.
 4. The strokes make 7 groups, not single letters: some letters touch.
-5. The author of reader-v3 gives 0.850 for this sheet alone. We saw that number only after writing the method.
+5. The author of reader-v3 gives 0.850 for this sheet alone. The file with that number was downloaded 21 seconds before the method was committed, in the
+   same step that wrote the method. It was not used to set the rules, which were already written, but the times alone cannot show that.
+6. **The time at the top, 10:50 PM, is wrong.** The method was committed at 10:41:43 PM and the marks were downloaded at 10:41:44 PM.
