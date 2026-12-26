@@ -1,4 +1,4 @@
-"""figures/1447_marks.png: the hand marks on w058, this method and reader-v3, side by side.  python scripts/picture_marks_1447.py"""
+"""figures/marks_1447_w058.png: the hand marks on w058, this method and reader-v3, side by side.  python scripts/picture_marks_1447.py"""
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -31,5 +31,5 @@ for k, (name, v) in enumerate(panels):
 cm = 10 / 8.64e-3 * w / W
 d.line((w - cm - 10, out.height - 16, w - 10, out.height - 16), "black", 6)
 d.text((w - cm - 100, out.height - 38), "1 cm", "black", font)
-out.save("figures/1447_marks.png", optimize=True)
+out.save("figures/marks_1447_w058.png", optimize=True)
 print(out.size)

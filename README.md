@@ -86,7 +86,7 @@ on the whole strip with unchanged settings:
 This met what we had called good beforehand. **It is a tie with reader-v3, not a win:** the difference is 0.010 (-0.016 to 0.032). Our method runs reader-v3
 inside, and the two maps correlate at 0.89, so this is not independent confirmation.
 
-![The marked strip of w058: hand marks, this method, reader-v3](figures/1447_marks.png)
+![The marked strip of w058: hand marks, this method, reader-v3](figures/marks_1447_w058.png)
 
 *Dark is a high ink score; the lower half of each map is drawn white, and grey was not marked. The bar is 1 cm. The letters are the reading of the author of the marks, not ours.*
 
@@ -387,5 +387,5 @@ None of these is part of the method. Code for the training attempts is in `earli
 - Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
   `figures/` and the corrected sheets in `sheets1447/` are made from them and are shared under CC BY-NC 4.0 too.
 - Hand marks of w058 and the two v8-in readings: [Youssef Nader](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces), CC BY-NC 4.0.
-  Not copied here, except as a small picture in `figures/1447_marks.png`: redrawn on the organisers' grid, reduced, under the same licence.
+  Not copied here, except as a small picture in `figures/marks_1447_w058.png`: redrawn on the organisers' grid, reduced, under the same licence.
 - Code and text were written with an AI model (Claude, by Anthropic), directed by the author.
