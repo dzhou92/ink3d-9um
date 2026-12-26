@@ -8,12 +8,11 @@ Prints for each sheet the middle angle between sheet and papyrus layers, and the
 Random directions would give a middle angle of 60 degrees.
 """
 
-import argparse, json, re
+import argparse, json
 from pathlib import Path
-import numpy as np, requests, tifffile
+import numpy as np
 from ink3d.data import RamCache
-from ink3d.trace import angles, summary, surface
-from ink3d.volume import BUCKET, DATA
+from ink3d.trace import angles, grid, summary, surface
 
 a = argparse.ArgumentParser()
 a.add_argument("scan")
@@ -22,23 +21,6 @@ a.add_argument("--points", type=int, default=200)
 a.add_argument("--z", type=int, nargs=2)
 a.add_argument("--json")
 a = a.parse_args()
-
-
-def grid(folder, c):
-    f = Path(folder)
-    if f.is_dir():
-        return tifffile.imread(next(q for q in sorted(f.rglob("*.tif")) if q.name.endswith(f"{c}.tif")))
-    f = DATA / "meshes" / folder / f"{c}.tif"
-    if not f.exists():
-        keys = re.findall(
-            r"<Key>([^<]*)</Key>",
-            requests.get(BUCKET, params={"list-type": 2, "prefix": folder.strip("/") + "/"}, timeout=60).text,
-        )
-        r = requests.get(f"{BUCKET}/{next(k for k in keys if k.endswith(f'{c}.tif'))}", timeout=300)
-        r.raise_for_status()
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_bytes(r.content)
-    return tifffile.imread(f)
 
 
 vol, res = RamCache(a.scan, 0, 2.0), {}

@@ -2,224 +2,312 @@
  "about": "PHerc. 1447: each traced sheet read in the May 2025 scan (20250521151220, 8.64 um) and in the December 2026 scan (20261223111419, 8.139 um). Correlations of ink scores over the sheet, inner face. 'away' is the control: the December scan read 24 voxels to one side of the sheet, on neighbouring papyrus, against the May reading of the sheet itself. w058 is one of the organisers' own sheets, a window of it.",
  "sheets": {
   "20250502180708-auto_grown_20250502160708188": {
-   "reader-v3": 0.817,
-   "reader-v4": 0.816,
-   "ink_9um": 0.631,
-   "reader-v3, 24 voxels away, +": 0.027,
-   "reader-v3, 24 voxels away, -": -0.07,
-   "the scan itself": 0.923,
-   "reader-v3 against reader-v4, May scan": 0.753,
-   "reader-v3 against ink_9um, May scan": 0.376,
+   "reader-v3": 0.786,
+   "reader-v4": 0.829,
+   "ink_9um": 0.622,
+   "reader-v3, 24 voxels away, +": 0.038,
+   "reader-v3, 24 voxels away, -": -0.008,
+   "the scan itself": 0.914,
+   "reader-v3 against reader-v4, May scan": 0.725,
+   "reader-v3 against ink_9um, May scan": 0.341,
    "share scored above 0.5 by reader-v3": {
     "a": 0.156,
-    "b": 0.162,
-    "both": 0.113,
+    "b": 0.159,
+    "both": 0.107,
     "by_chance": 0.025
    },
+   "share scored above 0.5, December, +24 voxels away": 0.166,
+   "share scored above 0.5, December, -24 voxels away": 0.036,
+   "cm2": 2.7,
+   "middle_angle": {
+    "May": 3.5,
+    "December": 4.1
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 1.0
+   },
+   "points": 300
+  },
+  "20250502180748-auto_grown_20250502160748721": {
+   "reader-v3": 0.898,
+   "reader-v4": 0.886,
+   "ink_9um": 0.751,
+   "reader-v3, 24 voxels away, +": 0.15,
+   "reader-v3, 24 voxels away, -": 0.054,
+   "the scan itself": 0.921,
+   "reader-v3 against reader-v4, May scan": 0.851,
+   "reader-v3 against ink_9um, May scan": 0.582,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.628,
+    "b": 0.596,
+    "both": 0.553,
+    "by_chance": 0.374
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.302,
+   "share scored above 0.5, December, -24 voxels away": 0.16,
+   "cm2": 2.4,
+   "middle_angle": {
+    "May": 3.4,
+    "December": 3.8
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
+   },
+   "points": 300
+  },
+  "20250502182142-auto_grown_20250502161324419": {
+   "reader-v3": 0.777,
+   "reader-v4": 0.79,
+   "ink_9um": 0.62,
+   "reader-v3, 24 voxels away, +": -0.031,
+   "reader-v3, 24 voxels away, -": 0.037,
+   "the scan itself": 0.931,
+   "reader-v3 against reader-v4, May scan": 0.785,
+   "reader-v3 against ink_9um, May scan": 0.48,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.159,
+    "b": 0.111,
+    "both": 0.083,
+    "by_chance": 0.018
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.009,
+   "share scored above 0.5, December, -24 voxels away": 0.022,
+   "cm2": 2.8,
+   "middle_angle": {
+    "May": 3.4,
+    "December": 4.0
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
+   },
+   "points": 300
+  },
+  "20250502182456-auto_grown_20250502161202782": {
+   "reader-v3": 0.844,
+   "reader-v4": 0.863,
+   "ink_9um": 0.644,
+   "reader-v3, 24 voxels away, +": 0.029,
+   "reader-v3, 24 voxels away, -": 0.01,
+   "the scan itself": 0.906,
+   "reader-v3 against reader-v4, May scan": 0.821,
+   "reader-v3 against ink_9um, May scan": 0.389,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.139,
+    "b": 0.129,
+    "both": 0.096,
+    "by_chance": 0.018
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.021,
+   "share scored above 0.5, December, -24 voxels away": 0.086,
+   "cm2": 4.5,
+   "middle_angle": {
+    "May": 3.5,
+    "December": 4.2
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
+   },
+   "points": 300
+  },
+  "20250502183138-auto_grown_20250502162038685": {
+   "reader-v3": 0.803,
+   "reader-v4": 0.832,
+   "ink_9um": 0.616,
+   "reader-v3, 24 voxels away, +": 0.095,
+   "reader-v3, 24 voxels away, -": 0.025,
+   "the scan itself": 0.908,
+   "reader-v3 against reader-v4, May scan": 0.731,
+   "reader-v3 against ink_9um, May scan": 0.426,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.168,
+    "b": 0.172,
+    "both": 0.12,
+    "by_chance": 0.029
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.159,
+   "share scored above 0.5, December, -24 voxels away": 0.043,
+   "cm2": 1.9,
+   "middle_angle": {
+    "May": 3.5,
+    "December": 3.9
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
+   },
+   "points": 300
+  },
+  "20250502183421-auto_grown_20250502161744358": {
+   "reader-v3": 0.857,
+   "reader-v4": 0.882,
+   "ink_9um": 0.668,
+   "reader-v3, 24 voxels away, +": 0.03,
+   "reader-v3, 24 voxels away, -": 0.067,
+   "the scan itself": 0.914,
+   "reader-v3 against reader-v4, May scan": 0.84,
+   "reader-v3 against ink_9um, May scan": 0.498,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.21,
+    "b": 0.193,
+    "both": 0.154,
+    "by_chance": 0.041
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.403,
+   "share scored above 0.5, December, -24 voxels away": 0.185,
+   "cm2": 4.2,
    "middle_angle": {
     "May": 3.6,
     "December": 4.2
-   }
-  },
-  "20250502180748-auto_grown_20250502160748721": {
-   "reader-v3": 0.894,
-   "reader-v4": 0.884,
-   "ink_9um": 0.735,
-   "reader-v3, 24 voxels away, +": 0.157,
-   "reader-v3, 24 voxels away, -": 0.052,
-   "the scan itself": 0.921,
-   "reader-v3 against reader-v4, May scan": 0.854,
-   "reader-v3 against ink_9um, May scan": 0.579,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.623,
-    "b": 0.598,
-    "both": 0.55,
-    "by_chance": 0.372
    },
-   "middle_angle": {
-    "May": 3.4,
-    "December": 4.2
-   }
-  },
-  "20250502182142-auto_grown_20250502161324419": {
-   "reader-v3": 0.769,
-   "reader-v4": 0.783,
-   "ink_9um": 0.565,
-   "reader-v3, 24 voxels away, +": -0.013,
-   "reader-v3, 24 voxels away, -": 0.052,
-   "the scan itself": 0.936,
-   "reader-v3 against reader-v4, May scan": 0.794,
-   "reader-v3 against ink_9um, May scan": 0.437,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.157,
-    "b": 0.114,
-    "both": 0.081,
-    "by_chance": 0.018
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
    },
-   "middle_angle": {
-    "May": 3.4,
-    "December": 4.3
-   }
-  },
-  "20250502182456-auto_grown_20250502161202782": {
-   "reader-v3": 0.84,
-   "reader-v4": 0.793,
-   "ink_9um": 0.639,
-   "reader-v3, 24 voxels away, +": -0.005,
-   "reader-v3, 24 voxels away, -": 0.089,
-   "the scan itself": 0.93,
-   "reader-v3 against reader-v4, May scan": 0.809,
-   "reader-v3 against ink_9um, May scan": 0.369,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.182,
-    "b": 0.155,
-    "both": 0.122,
-    "by_chance": 0.028
-   },
-   "middle_angle": {
-    "May": 4.6,
-    "December": 5.1
-   }
-  },
-  "20250502183138-auto_grown_20250502162038685": {
-   "reader-v3": 0.8,
-   "reader-v4": 0.838,
-   "ink_9um": 0.621,
-   "reader-v3, 24 voxels away, +": 0.141,
-   "reader-v3, 24 voxels away, -": 0.071,
-   "the scan itself": 0.912,
-   "reader-v3 against reader-v4, May scan": 0.748,
-   "reader-v3 against ink_9um, May scan": 0.438,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.168,
-    "b": 0.185,
-    "both": 0.121,
-    "by_chance": 0.031
-   },
-   "middle_angle": {
-    "May": 3.7,
-    "December": 4.1
-   }
-  },
-  "20250502183421-auto_grown_20250502161744358": {
-   "reader-v3": 0.85,
-   "reader-v4": 0.878,
-   "ink_9um": 0.672,
-   "reader-v3, 24 voxels away, +": 0.017,
-   "reader-v3, 24 voxels away, -": 0.064,
-   "the scan itself": 0.919,
-   "reader-v3 against reader-v4, May scan": 0.846,
-   "reader-v3 against ink_9um, May scan": 0.516,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.211,
-    "b": 0.191,
-    "both": 0.152,
-    "by_chance": 0.04
-   },
-   "middle_angle": {
-    "May": 3.8,
-    "December": 4.7
-   }
+   "points": 300
   },
   "20250502184201-auto_grown_20250502163549332": {
-   "reader-v3": 0.556,
-   "reader-v4": 0.586,
-   "ink_9um": 0.447,
-   "reader-v3, 24 voxels away, +": 0.062,
-   "reader-v3, 24 voxels away, -": -0.12,
-   "the scan itself": 0.936,
-   "reader-v3 against reader-v4, May scan": 0.543,
-   "reader-v3 against ink_9um, May scan": 0.205,
+   "reader-v3": 0.799,
+   "reader-v4": 0.791,
+   "ink_9um": 0.523,
+   "reader-v3, 24 voxels away, +": -0.052,
+   "reader-v3, 24 voxels away, -": 0.079,
+   "the scan itself": 0.925,
+   "reader-v3 against reader-v4, May scan": 0.799,
+   "reader-v3 against ink_9um, May scan": 0.259,
    "share scored above 0.5 by reader-v3": {
-    "a": 0.014,
-    "b": 0.007,
-    "both": 0.002,
-    "by_chance": 0.0
+    "a": 0.073,
+    "b": 0.063,
+    "both": 0.045,
+    "by_chance": 0.005
    },
+   "share scored above 0.5, December, +24 voxels away": 0.024,
+   "share scored above 0.5, December, -24 voxels away": 0.153,
+   "cm2": 3.5,
    "middle_angle": {
-    "May": 4,
-    "December": 4.4
-   }
+    "May": 3.5,
+    "December": 4.2
+   },
+   "within_20_degrees": {
+    "May": 0.99,
+    "December": 0.99
+   },
+   "points": 300
   },
   "20250502184658-auto_grown_20250502163923577": {
-   "reader-v3": 0.824,
-   "reader-v4": 0.844,
-   "ink_9um": 0.586,
-   "reader-v3, 24 voxels away, +": -0.031,
-   "reader-v3, 24 voxels away, -": -0.134,
-   "the scan itself": 0.919,
-   "reader-v3 against reader-v4, May scan": 0.807,
-   "reader-v3 against ink_9um, May scan": 0.354,
+   "reader-v3": 0.817,
+   "reader-v4": 0.853,
+   "ink_9um": 0.602,
+   "reader-v3, 24 voxels away, +": -0.048,
+   "reader-v3, 24 voxels away, -": -0.102,
+   "the scan itself": 0.925,
+   "reader-v3 against reader-v4, May scan": 0.798,
+   "reader-v3 against ink_9um, May scan": 0.345,
    "share scored above 0.5 by reader-v3": {
-    "a": 0.156,
+    "a": 0.15,
     "b": 0.14,
-    "both": 0.104,
-    "by_chance": 0.022
+    "both": 0.098,
+    "by_chance": 0.021
    },
-   "middle_angle": {
-    "May": 4.1,
-    "December": 4.4
-   }
-  },
-  "20250502184845-auto_grown_20250502164121265": {
-   "reader-v3": 0.757,
-   "reader-v4": 0.755,
-   "ink_9um": 0.528,
-   "reader-v3, 24 voxels away, +": -0.054,
-   "reader-v3, 24 voxels away, -": -0.029,
-   "the scan itself": 0.91,
-   "reader-v3 against reader-v4, May scan": 0.804,
-   "reader-v3 against ink_9um, May scan": 0.307,
-   "share scored above 0.5 by reader-v3": {
-    "a": 0.103,
-    "b": 0.075,
-    "both": 0.051,
-    "by_chance": 0.008
-   },
+   "share scored above 0.5, December, +24 voxels away": 0.125,
+   "share scored above 0.5, December, -24 voxels away": 0.203,
+   "cm2": 4.2,
    "middle_angle": {
     "May": 3.8,
     "December": 4.5
-   }
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 0.99
+   },
+   "points": 300
+  },
+  "20250502184845-auto_grown_20250502164121265": {
+   "reader-v3": 0.755,
+   "reader-v4": 0.753,
+   "ink_9um": 0.497,
+   "reader-v3, 24 voxels away, +": -0.08,
+   "reader-v3, 24 voxels away, -": -0.01,
+   "the scan itself": 0.919,
+   "reader-v3 against reader-v4, May scan": 0.813,
+   "reader-v3 against ink_9um, May scan": 0.319,
+   "share scored above 0.5 by reader-v3": {
+    "a": 0.107,
+    "b": 0.077,
+    "both": 0.052,
+    "by_chance": 0.008
+   },
+   "share scored above 0.5, December, +24 voxels away": 0.01,
+   "share scored above 0.5, December, -24 voxels away": 0.131,
+   "cm2": 4.7,
+   "middle_angle": {
+    "May": 3.9,
+    "December": 4.6
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 1.0
+   },
+   "points": 300
   },
   "20250502185519-auto_grown_20250502164303733": {
-   "reader-v3": 0.807,
-   "reader-v4": 0.821,
-   "ink_9um": 0.64,
-   "reader-v3, 24 voxels away, +": 0.139,
-   "reader-v3, 24 voxels away, -": -0.009,
-   "the scan itself": 0.935,
-   "reader-v3 against reader-v4, May scan": 0.788,
-   "reader-v3 against ink_9um, May scan": 0.485,
+   "reader-v3": 0.822,
+   "reader-v4": 0.828,
+   "ink_9um": 0.645,
+   "reader-v3, 24 voxels away, +": 0.158,
+   "reader-v3, 24 voxels away, -": -0.006,
+   "the scan itself": 0.938,
+   "reader-v3 against reader-v4, May scan": 0.78,
+   "reader-v3 against ink_9um, May scan": 0.481,
    "share scored above 0.5 by reader-v3": {
-    "a": 0.197,
-    "b": 0.176,
-    "both": 0.132,
-    "by_chance": 0.035
+    "a": 0.208,
+    "b": 0.173,
+    "both": 0.139,
+    "by_chance": 0.036
    },
+   "share scored above 0.5, December, +24 voxels away": 0.187,
+   "share scored above 0.5, December, -24 voxels away": 0.012,
+   "cm2": 3.7,
    "middle_angle": {
-    "May": 4,
-    "December": 4.6
-   }
+    "May": 3.7,
+    "December": 4.7
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 1.0
+   },
+   "points": 300
   },
   "20250502205333-auto_grown_20250502181030065": {
-   "reader-v3": 0.807,
-   "reader-v4": 0.812,
-   "ink_9um": 0.594,
-   "reader-v3, 24 voxels away, +": 0.049,
-   "reader-v3, 24 voxels away, -": 0.086,
-   "the scan itself": 0.926,
-   "reader-v3 against reader-v4, May scan": 0.737,
-   "reader-v3 against ink_9um, May scan": 0.274,
+   "reader-v3": 0.793,
+   "reader-v4": 0.798,
+   "ink_9um": 0.588,
+   "reader-v3, 24 voxels away, +": 0.048,
+   "reader-v3, 24 voxels away, -": 0.047,
+   "the scan itself": 0.931,
+   "reader-v3 against reader-v4, May scan": 0.752,
+   "reader-v3 against ink_9um, May scan": 0.277,
    "share scored above 0.5 by reader-v3": {
-    "a": 0.049,
-    "b": 0.06,
-    "both": 0.035,
+    "a": 0.053,
+    "b": 0.063,
+    "both": 0.037,
     "by_chance": 0.003
    },
+   "share scored above 0.5, December, +24 voxels away": 0.013,
+   "share scored above 0.5, December, -24 voxels away": 0.025,
+   "cm2": 3.3,
    "middle_angle": {
     "May": 3.5,
-    "December": 3.6
-   }
+    "December": 3.7
+   },
+   "within_20_degrees": {
+    "May": 1.0,
+    "December": 1.0
+   },
+   "points": 300
   },
   "w058": {
    "reader-v3": 0.836,
@@ -237,5 +325,15 @@
     "by_chance": 0.013
    }
   }
+ },
+ "middle_of_eleven": {
+  "reader-v3": 0.803,
+  "reader-v4": 0.829,
+  "ink_9um": 0.62,
+  "reader-v3, 24 voxels away, +": 0.03,
+  "reader-v3, 24 voxels away, -": 0.025,
+  "the scan itself": 0.921,
+  "reader-v3 against reader-v4, May scan": 0.798,
+  "reader-v3 against ink_9um, May scan": 0.389
  }
 }

@@ -18,7 +18,12 @@ sheet. The same settings are used for every scroll. The only thing used from out
 scroll, to tell the inner face of the papyrus from the outer one.
 
 **New on Dec 25, 2026: [eleven sheets of a Grand Prize scroll, put back in place](#eleven-sheets-of-pherc-1447-put-back-in-place).** Eleven published sheets
-of PHerc. 1447 did not fit their scan, so ink read with them meant nothing. Here they are corrected, ready to use on two scans, with ink readings that come back in both.
+of PHerc. 1447 lie in the wrong place in their scan, so every ink map made with them is nearly blank. Here they are where they belong, for two scans, with the tool that did it.
+The same reader now finds marks on them, and finds the same marks again in the second scan.
+
+![Four sheets of PHerc. 1447: the published ink map, and reader-v3 on the corrected sheet in two scans](figures/1447_before_after.png)
+
+*The same reader (reader-v3) each time; dark is a high ink score. Top: the maps in the open data bucket, white where the sheet left the scroll. The bar is 1 cm. We claim no letters.*
 
 **We are not the first with the 3D ink idea.** Several people published the same approach in December 2026, most of them before us;
 see [Related work](#related-work). This is an independent, small version of it, with its tests and its failures written down.
@@ -101,15 +106,17 @@ We ran it on every published sheet that comes with coordinates on an 8-10 µm sc
 
 **The eleven automatic sheets of PHerc. 1447 from May 2, 2025 do not match the scan they are published for** (`20250521151220`). They meet the layers at 50 to 79 degrees,
 while the seven later sheets lie at 4 to 7. Do not use the published files with this scan. [The next part](#eleven-sheets-of-pherc-1447-put-back-in-place) says why, and gives
-corrected ones. In the picture the orange line is the sheet: two of the eleven on the left, two later ones on the right.
+corrected ones. (The date conflict of these eleven was found first by others, see there.) In the picture the orange line is the sheet: two of the eleven on the left, two later ones on the right.
 
 ![Four sheets of PHerc. 1447 in a slice of the scan](figures/1447_traces.jpg)
 
-"Follows" means that at least 80% of the points are within 20 degrees, "cuts across" that fewer than 40% are. We looked at 40 points per sheet, and 300 for
-PHerc. 1447. The check sees direction only. A sheet that jumps to the neighbouring layer and runs on along it passes. It also says nothing about
+"Follows" means that at least 80% of the points are within 20 degrees, "cuts across" that fewer than 40% are. We looked at 40 points per sheet. For PHerc. 1447 it was 300, but the eleven sheets lie partly outside
+the papyrus, and the number that could be used was 20 to 300. The check sees direction only. A sheet that jumps to the neighbouring layer and runs on along it passes. It also says nothing about
 the mesh itself: `20251105093211-z_dbg_gen_00320` passes here, but falls apart into 153 pieces ([villa issue 1964](https://github.com/ScrollPrize/villa/issues/1964)).
 The two checks complete each other: that report found nothing wrong with the shape of the other PHerc. 1447 meshes. A second scan of PHerc. 0172 is stored
 in a way our reader does not support and is left out. All values are in `scores/traces.csv`.
+
+Set up first as in [Run it](#run-it).
 
 ```
 python scripts/check_trace.py SCAN MESH          # one sheet, from the bucket or your own folder
@@ -119,23 +126,36 @@ python scripts/check_all_traces.py OUT.csv       # everything, a few hours
 
 ## Eleven sheets of PHerc. 1447, put back in place
 
-PHerc. 1447 is on the 2027 Grand Prize list and has 18 published sheets. Eleven of them, 38 cm² in all, could not be used: they run across the papyrus.
+PHerc. 1447 is on the 2027 Grand Prize list and has 18 published sheets. Eleven of them run across the papyrus in the scan they are published for, so nobody could read ink with them.
+Together they are 38 cm², and about 35 cm² without the papyrus that was traced twice.
 
-**Why.** The catalogue lists them as traced on scan `20250521151220`. They were traced on May 2, 2025, and that scan was made on May 9. Their points fit an
-earlier scan with voxels of about 7.9 µm and the other way up, and the published files were never moved over.
+**Why, and who found it first.** [villa issue 1730](https://github.com/ScrollPrize/villa/issues/1730) (kadenpool, September 2026) showed that these eleven were traced on May 2, 2025, while the scan they are
+listed under, `20250521151220`, was made on May 9. It concluded that they were traced on an earlier scan. The issue is closed, and it gives no corrected coordinates. **New here is where the sheets belong.**
+Their points fit a scan with voxels of about 7.9 µm and the other way up. We infer that scan from the fit; it is not in the open catalogue.
 
-**What we did.** We found where each sheet belongs by comparing the scan with itself along the sheet, without any ink model, and moved it there.
-All eleven now follow the papyrus, at 3.4 to 4.6 degrees.
+**How we placed them.** No ink model is used, only the scan and the shape of the sheets (`ink3d/place.py`):
+
+1. **Direction.** Turn, flip, stretch and shift all eleven together until they run along the papyrus in a small copy of the scan. Agreement is 0.97 at the best place, 0.89 at the best place that is really different, and 0.33 by chance.
+2. **Layer.** A well-traced sheet has the same change of brightness across it everywhere. Shift the sheets until this profile is as clear as possible, at full detail.
+3. **All together.** One smooth transform for the eleven, with a matrix at five heights. The sheets overlap, so they hold each other in the right layer.
+
+**How sure is the place?** After the fit, the middle patch of a sheet lies 0 to 1 voxels from the middle of its layer, and 90% of the patches within 1 to 2. The layers are about 11 voxels apart. A second run with
+other points puts 90% of every sheet within 1.3 voxels of the first. The strictest test leaves a sheet out and places it with the others only: its middle lands at most 0.3 voxels from its final place, and 90% of it within 1.4. That test works for the ten sheets that overlap in height; `20250502205333` lies far below them and stands alone, but its place is clear by itself.
+Fitted without any help, ten of the eleven find the same place, though for some the next layer looks almost as good. `20250502182456` alone would prefer the next layer: its own is thin, with a gap on both sides. The others hold it:
+in the published coordinates it lies one layer away from `20250502184845`, and it still does.
 
 ![A slice of PHerc. 1447 with the sheets as published, and after the correction](figures/1447_moved.jpg)
 
 **Ready to use:** `sheets1447/may` holds the eleven sheets for scan `20250521151220` (made May 2025, 8.64 µm), and `sheets1447/dec` for scan `20261223111419`
 (made December 2026, 8.139 µm). Both are tifxyz.
 
-**From one scan to the other.** `scores/1447_may_to_dec.json` takes any point of the May 2025 scan to the December 2026 scan, so other sheets, labels and volumes can be moved too. One straight
-transform is not enough: between about z 3,000 and 7,000 it misses by 30 to 37 voxels, about 0.3 mm. So there are twelve heights with a transform each, and a smooth change between them. Of the places
+**From one scan to the other.** `scores/1447_may_to_dec.json` takes any point of the May 2025 scan to the December 2026 scan, so other sheets, labels and volumes can be moved too. The scroll bent a little between the scans. The best
+single straight transform misses by about 17 voxels near z 1,600, 6 to 8 at z 3,000 to 5,000 and about 10 at the top. So there are twelve heights with a transform each, and a smooth change between them. Of the places
 left out of the fit, half are met within 0.82 voxels (7 µm) and 90% within 1.47. It was fitted between z 1,600 and 23,000; do not trust it beyond.
 [villa issue 3139](https://github.com/ScrollPrize/villa/issues/3139) has transforms for ten other new volumes and leaves this scan out.
+
+**On another scroll.** For PHerc. 0125 the organisers have published their own transform between two scans, so our tool can be compared with it. The two agree within 0.08 voxels for half of their 6,661 marked places, and within 0.19 for all.
+Without a transform these places are 28 voxels apart.
 
 ### Ink readings on them, in two scans
 
@@ -144,49 +164,58 @@ came from scan noise, it would not come back in the other scan.
 
 ![Sheet 20250502183421: read in both scans, on the neighbouring papyrus, and close up](figures/1447_two_scans.png)
 
-*Sheet `20250502183421`, turned the right way up; dark is a high ink score. Top: reader-v3 in both scans, and in the December scan 24 voxels to one side of the sheet. Bottom: the same place closer, and with ink_9um.*
+*Sheet `20250502183421`, turned the right way up; dark is a high ink score. Top: reader-v3 in both scans, and in the December scan 24 voxels to one side of the sheet. Bottom: the same place closer, and with ink_9um.
+The neighbouring papyrus is not empty: 40% of it scores as ink, against 19% on the sheet. What is gone there is the pattern.*
 
-| Sheet | cm² | Angle, published | Angle, corrected | Scored as ink, May | December | reader-v3 | reader-v4 | ink_9um | 0.2 mm to either side |
-|---|---|---|---|---|---|---|---|---|---|
-| `20250502180708` | 2.8 | 79° | 3.6° | 16% | 16% | 0.82 | 0.82 | 0.63 | 0.03, -0.07 |
-| `20250502180748` | 2.4 | 50° | 3.4° | 62% | 60% | 0.89 | 0.88 | 0.73 | 0.16, 0.05 |
-| `20250502182142` | 2.9 | 50° | 3.4° | 16% | 11% | 0.77 | 0.78 | 0.56 | -0.01, 0.05 |
-| `20250502182456` | 4.5 | 53° | 4.6° | 18% | 16% | 0.84 | 0.79 | 0.64 | -0.01, 0.09 |
-| `20250502183138` | 1.9 | 53° | 3.7° | 17% | 18% | 0.80 | 0.84 | 0.62 | 0.14, 0.07 |
-| `20250502183421` | 4.2 | 51° | 3.8° | 21% | 19% | 0.85 | 0.88 | 0.67 | 0.02, 0.06 |
-| `20250502184201` | 3.5 | 72° | 4.0° | 1% | 1% | 0.56 | 0.59 | 0.45 | 0.06, -0.12 |
-| `20250502184658` | 4.2 | 56° | 4.1° | 16% | 14% | 0.82 | 0.84 | 0.59 | -0.03, -0.13 |
-| `20250502184845` | 4.8 | 68° | 3.8° | 10% | 8% | 0.76 | 0.76 | 0.53 | -0.05, -0.03 |
-| `20250502185519` | 3.7 | 68° | 4.0° | 20% | 18% | 0.81 | 0.82 | 0.64 | 0.14, -0.01 |
-| `20250502205333` | 3.4 | 69° | 3.5° | 5% | 6% | 0.81 | 0.81 | 0.59 | 0.05, 0.09 |
-| `w058`, a part, for comparison | 3.5 | | | 14% | 10% | 0.84 | | | -0.08 |
+| Sheet | cm² | Angle, published | Angle, corrected | Published map | Scored as ink, May | December | reader-v3 | reader-v4 | ink_9um | 0.2 mm to either side |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `20250502180708` | 2.7 | 79° | 3.5° | 0.9% | 16% | 16% | 0.79 | 0.83 | 0.62 | 0.04, -0.01 |
+| `20250502180748` | 2.4 | 50° | 3.4° | 0.9% | 63% | 60% | 0.90 | 0.89 | 0.75 | 0.15, 0.05 |
+| `20250502182142` | 2.8 | 50° | 3.4° | 0.1% | 16% | 11% | 0.78 | 0.79 | 0.62 | -0.03, 0.04 |
+| `20250502182456` | 4.5 | 53° | 3.5° | 0.9% | 14% | 13% | 0.84 | 0.86 | 0.64 | 0.03, 0.01 |
+| `20250502183138` | 1.9 | 53° | 3.5° | 1% | 17% | 17% | 0.80 | 0.83 | 0.62 | 0.10, 0.03 |
+| `20250502183421` | 4.2 | 51° | 3.6° | 1% | 21% | 19% | 0.86 | 0.88 | 0.67 | 0.03, 0.07 |
+| `20250502184201` | 3.5 | 72° | 3.5° | 0.1% | 7% | 6% | 0.80 | 0.79 | 0.52 | -0.05, 0.08 |
+| `20250502184658` | 4.2 | 56° | 3.8° | 0.4% | 15% | 14% | 0.82 | 0.85 | 0.60 | -0.05, -0.10 |
+| `20250502184845` | 4.7 | 68° | 3.9° | 0.3% | 11% | 8% | 0.76 | 0.75 | 0.50 | -0.08, -0.01 |
+| `20250502185519` | 3.7 | 68° | 3.7° | 0.0% | 21% | 17% | 0.82 | 0.83 | 0.65 | 0.16, -0.01 |
+| `20250502205333` | 3.3 | 69° | 3.5° | 0.1% | 5% | 6% | 0.79 | 0.80 | 0.59 | 0.05, 0.05 |
+| `w058`, a part, for comparison | 3.5 | | | | 14% | 10% | 0.84 | | | -0.08 |
 
-The three reader columns give the correlation between the May and the December reading. The last column is a control: reader-v3 in the December scan, 24 voxels (0.2 mm) to one side of the sheet and then to the other,
-against the May reading of the sheet itself. `w058` is one of the organisers' own later sheets, with letters marked by hand.
+"Published map" is the share of the reader-v3 map in the open data bucket that scores above one half, counting only the part that was read: most of these sheets lie half outside the scroll there. The three reader columns give the correlation between the May and the December reading. The last column is a control: reader-v3 in the
+December scan, 24 voxels (0.2 mm) to one side of the sheet and then to the other, against the May reading of the sheet itself. `w058` is one of the organisers' own later sheets, with letters marked by hand.
 
 **What this shows**
 
-- The readings come back: 0.81 for the middle sheet with reader-v3, 0.82 with reader-v4 and 0.62 with ink_9um. For `w058` it is 0.84.
-- The match comes from this layer of papyrus and not from our method, the sheet's outline or its holes. On the next papyrus it is gone: between -0.13 and 0.16.
+- The readings come back: 0.80 for the middle sheet with reader-v3, 0.83 with reader-v4 and 0.62 with ink_9um. For `w058` it is 0.84.
+- The match comes from this layer of papyrus and not from our method, the sheet's outline or its holes. On the next papyrus it is gone: between -0.10 and 0.16.
 - The match of the two scans used the scans only, never an ink reading.
+- Two pairs of sheets lie on the same papyrus but were traced separately: `20250502180708` with `20250502183138`, and `20250502184201` with `20250502184845`. Where they overlap, their readings agree at 0.88 to 0.92.
 
 **What it does not show**
 
 - **We do not claim any letters.** `20250502183421` has strokes that look like writing, and `20250502185519` has a few. No papyrologist has looked at them.
 - Coming back in a second scan does not prove ink. Papyrus has texture, both scans show the same texture (their greys correlate at 0.92), and a reader that takes texture for ink does so twice.
-- The readers do not agree fully. reader-v3 and reader-v4 are close relatives (0.79). reader-v3 and ink_9um, trained by different people on partly the same labels, correlate at 0.21 to 0.58, 0.38 for the middle sheet.
-- `20250502180748` is dark over 60% of its area. That is far too much for writing. `20250502184201` is nearly empty, and its few marks agree least.
+- The readers do not agree fully. reader-v3 and reader-v4 are close relatives (0.80). reader-v3 and ink_9um, trained by different people on partly the same labels, correlate at 0.26 to 0.58, 0.39 for the middle sheet.
+- `20250502180748` is dark over 60% of its area. That is far too much for writing.
 - Ten of the eleven lie in the innermost turns of the scroll. The sheets have holes, and we did not check whether they jump between layers.
 
 ```
-python scripts/move_sheets_1447.py OUT_FOLDER                       # the published sheets, corrected for the May scan
+python scripts/place_sheets.py SCAN OUT.json MESH [MESH ...]        # sheets that lie wrong: find where they belong
+python scripts/move_sheets_1447.py OUT_FOLDER                       # the eleven published sheets, corrected for the May scan
 python scripts/match_two_scans.py SCAN_A SCAN_B OUT.json --bands 12 # where each point of one scan lies in another
 python scripts/match_two_scans.py --move OUT.json MESH NEW_MESH     # carry a sheet over
 python scripts/read_traced_sheet.py SCAN MESH OUT --reader reader-v3 reader-v4 ink_9um   # read a sheet; --shift 24 for the control
 python scripts/compare_readings.py FOLDER_A FOLDER_B                # how alike two readings are
 ```
 
-These scripts work for other scrolls too, and read the new packed `.vcd3d.zarr` scans directly. The transforms of the single sheets are in `scores/1447_moves.json`, all numbers above in `scores/1447_two_scans.json`.
+`match_two_scans.py` was tested on PHerc. 1447 and 0125, `place_sheets.py` on PHerc. 1447. The transform of the eleven and its checks are in `scores/1447_moves.json`, all numbers above in `scores/1447_two_scans.json`. Set up first as in [Run it](#run-it).
+The two scans above are `PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr` and `PHerc1447/volumes/20261223111419-8.139um-1.6m-99keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr`. The packed `.vcd3d.zarr` scans are read directly.
+For example, one sheet read in the December scan:
+
+```
+python scripts/read_traced_sheet.py PHerc1447/volumes/20261223111419-8.139um-1.6m-99keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr sheets1447/dec/20250502183421-auto_grown_20250502161744358 readings
+```
 
 ## Run it
 
@@ -213,7 +242,7 @@ s3 `20260220214732-auto_grown_20260220144552896`), `predict_sheet_follow.py s1 f
 For the stos row, put [stos-25.57m-linear-fs4.pt](https://huggingface.co/scrollprize/stos) into `$INK3D_DATA` and run `predict_sheet.py s1 stos stos`.
 For PHerc. 1447: `prepare_open_sheet.py`, then `predict_sheet_follow.py` with the same name.
 
-`python -m unittest discover tests` checks the geometry on made-up layers in a few seconds, without a graphics card, a scan or weights.
+`python -m unittest discover tests` checks the geometry on made-up layers in under a minute, without a scan or weights.
 
 ## Related work
 

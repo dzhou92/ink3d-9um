@@ -12,6 +12,7 @@ OUT.json holds the transform and how far off it is on places left out of the fit
 """
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -33,7 +34,8 @@ a = a.parse_args()
 if a.move:
     t = Transform.load(a.paths[0])
     points, valid, step = load_mesh(a.paths[1])
-    save_mesh(a.paths[2], t.move(points), valid, step * t.size())
+    to = json.loads(Path(a.paths[0]).read_text(encoding="utf-8"))["to"]
+    save_mesh(a.paths[2], t.move(points), valid, step * t.size(), scan=to.split("/")[-1][:14])
 else:
     torch.cuda.set_per_process_memory_fraction(a.memory)
     size_a, size_b = (float(re.search(r"([\d.]+)um", p).group(1)) for p in a.paths[:2])

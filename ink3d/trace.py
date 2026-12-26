@@ -6,8 +6,15 @@ and compared with the sheet's own normal. 0 degrees: the sheet lies along the la
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import numpy as np
+import requests
+import tifffile
 from scipy.ndimage import gaussian_filter, map_coordinates
+
+from .volume import BUCKET, DATA
 
 HALF = 24  # half side of the cube, voxels
 WIDE = 10  # width of the weight round the middle, voxels
@@ -71,3 +78,21 @@ def summary(a):
         "over_45_degrees": round(float((a > 45).mean()), 2),
         "verdict": verdict,
     }
+
+
+def grid(folder, c):
+    """x, y or z of a traced sheet (tifxyz), from a folder on this computer or in the bucket."""
+    f = Path(folder)
+    if f.is_dir():
+        return tifffile.imread(next(q for q in sorted(f.rglob("*.tif")) if q.name.endswith(f"{c}.tif")))
+    f = DATA / "meshes" / folder / f"{c}.tif"
+    if not f.exists():
+        keys = re.findall(
+            r"<Key>([^<]*)</Key>",
+            requests.get(BUCKET, params={"list-type": 2, "prefix": folder.strip("/") + "/"}, timeout=60).text,
+        )
+        r = requests.get(f"{BUCKET}/{next(k for k in keys if k.endswith(f'{c}.tif'))}", timeout=300)
+        r.raise_for_status()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(r.content)
+    return tifffile.imread(f)
