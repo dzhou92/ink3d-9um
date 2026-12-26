@@ -24,10 +24,11 @@
     "December": 4.1
    },
    "within_20_degrees": {
-    "May": 1.0,
-    "December": 1.0
+    "May": 1,
+    "December": 1
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0085
   },
   "20250502180748-auto_grown_20250502160748721": {
    "reader-v3": 0.898,
@@ -52,10 +53,11 @@
     "December": 3.8
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0091
   },
   "20250502182142-auto_grown_20250502161324419": {
    "reader-v3": 0.777,
@@ -77,13 +79,14 @@
    "cm2": 2.8,
    "middle_angle": {
     "May": 3.4,
-    "December": 4.0
+    "December": 4
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0007
   },
   "20250502182456-auto_grown_20250502161202782": {
    "reader-v3": 0.844,
@@ -108,10 +111,11 @@
     "December": 4.2
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0092
   },
   "20250502183138-auto_grown_20250502162038685": {
    "reader-v3": 0.803,
@@ -136,10 +140,11 @@
     "December": 3.9
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0138
   },
   "20250502183421-auto_grown_20250502161744358": {
    "reader-v3": 0.857,
@@ -164,10 +169,11 @@
     "December": 4.2
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0106
   },
   "20250502184201-auto_grown_20250502163549332": {
    "reader-v3": 0.799,
@@ -195,7 +201,8 @@
     "May": 0.99,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0014
   },
   "20250502184658-auto_grown_20250502163923577": {
    "reader-v3": 0.817,
@@ -220,10 +227,11 @@
     "December": 4.5
    },
    "within_20_degrees": {
-    "May": 1.0,
+    "May": 1,
     "December": 0.99
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0042
   },
   "20250502184845-auto_grown_20250502164121265": {
    "reader-v3": 0.755,
@@ -248,10 +256,11 @@
     "December": 4.6
    },
    "within_20_degrees": {
-    "May": 1.0,
-    "December": 1.0
+    "May": 1,
+    "December": 1
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0031
   },
   "20250502185519-auto_grown_20250502164303733": {
    "reader-v3": 0.822,
@@ -276,10 +285,11 @@
     "December": 4.7
    },
    "within_20_degrees": {
-    "May": 1.0,
-    "December": 1.0
+    "May": 1,
+    "December": 1
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0002
   },
   "20250502205333-auto_grown_20250502181030065": {
    "reader-v3": 0.793,
@@ -304,10 +314,11 @@
     "December": 3.7
    },
    "within_20_degrees": {
-    "May": 1.0,
-    "December": 1.0
+    "May": 1,
+    "December": 1
    },
-   "points": 300
+   "points": 300,
+   "share of the published reader-v3 map above 0.5, of the part that was read": 0.0012
   },
   "w058": {
    "reader-v3": 0.836,
@@ -335,5 +346,31 @@
   "the scan itself": 0.921,
   "reader-v3 against reader-v4, May scan": 0.798,
   "reader-v3 against ink_9um, May scan": 0.389
+ },
+ "comparisons": {
+  "different papyrus in all eleven, cm2": 34.9,
+  "pairs on largely the same papyrus, reader-v3 May and December": {
+   "20250502180708 with 20250502183138": [
+    0.89,
+    0.92
+   ],
+   "20250502184201 with 20250502184845": [
+    0.88,
+    0.9
+   ]
+  },
+  "20250502184201 with 20250502184845, share of the overlap more than 7 voxels apart": 0.26,
+  "against vesuvius-mesh-rescue (Dec 21, 2026), voxels across the sheet": {
+   "middle": 1.72,
+   "90%": 2.85,
+   "share under 4": 0.984,
+   "most": 5.9
+  },
+  "PHerc. 0125, our transform 20250821151825 to 20261202110721 against the organisers', voxels at their 6661 landmarks": {
+   "middle": 0.08,
+   "90%": 0.13,
+   "most": 0.19,
+   "middle without a transform": 28.05
+  }
  }
 }
