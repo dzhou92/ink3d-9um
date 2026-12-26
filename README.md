@@ -60,12 +60,44 @@ s1 (0.033, 0.021 to 0.047); on s2 and s3 the gain is within the noise.
 
 **On a 2027 Grand Prize scroll.** PHerc. 1447 (8.64 µm, 116 keV), a 9 x 9 mm window of sheet w058, chosen by the published
 reader-v3 map alone. Same settings, no changes. The result correlates 0.92 with the published reader-v3 map, 0.85 with
-argus-v3 and 0.86 with reader-v4, which all had the traced sheet. This shows agreement, not correctness. Hand marks for this
-sheet are public in [ink-8um-pherc1447-surfaces](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces);
-we have not scored against them yet. The traced sheet w058 itself leaves the papyrus in places
-([villa issue 3076](https://github.com/ScrollPrize/villa/issues/3076)).
+argus-v3 and 0.86 with reader-v4, which all had the traced sheet. This shows agreement, not correctness.
+Nobody has marked letters in that window; the marked part of the sheet is scored below.
 
 ![PHerc. 1447: scan, this method, reader-v3 and argus-v3 with a traced sheet](figures/1447_w058.png)
+
+**Against hand marks on the same scroll.** Youssef Nader has published
+[hand marks](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces) for one strip of w058: 2.9 cm², about ten letters.
+We wrote down the method and what would count as good or bad [before opening them](scores/1447_marks_method.md), then ran our method
+on the whole strip with unchanged settings:
+
+| Reading | Needs a traced sheet | AUC (95% interval) | Unmarked papyrus called ink when 80% of the marks are found |
+|---|---|---|---|
+| **This method** | **no** | **0.864 (0.832-0.897)** | **25%** |
+| reader-v3 | yes | 0.855 (0.823-0.890) | 27% |
+| argus-v3 | yes | 0.853 (0.798-0.896) | 26% |
+| reader-v4 | yes | 0.846 (0.808-0.883) | 28% |
+| ink_9um | yes | 0.701 (0.661-0.741) | 58% |
+| v8-in, by the author of the marks | yes | 0.862 (0.838-0.889) | 24% |
+| v8-in, tuned on two neighbouring sheets | yes | 0.846 (0.819-0.880) | 27% |
+
+This met what we had called good beforehand. **It is a tie with reader-v3, not a win:** the difference is 0.010 (-0.016 to 0.032).
+
+![The marked strip of w058: hand marks, this method, reader-v3](figures/1447_marks.png)
+
+What to keep in mind:
+
+- **It is one strip.** The strokes form only 7 separate groups, so the intervals are rough.
+- **The marks are not independent of AI.** Their author ran ink models again and again while editing the sheets, and calls the marks "refined". No infrared
+  photo exists. All models here may share a mistake with the marks.
+- **Nothing here was trained on these marks,** as far as the authors say; for argus-v3 we do not know. The `w058` in reader-v3's training list is a sheet of
+  another scroll, PHerc. 0139. But reader-v3's author had already tested on this strip (0.850 there), so only the score of our method is new.
+- **Part of the score is knowing where the line of writing runs.** With the marks moved 3 or 5 mm in eight directions our AUC is 0.51 on average, but 0.60 to
+  0.66 when they are moved along the line. For reader-v3 it is 0.58 to 0.63.
+- **The depth is not sharp here either:** 4 voxels to either side of the sheet the AUC is still 0.86 and 0.83.
+- **Where the sheet leaves the papyrus:** the two bad stretches of w058 in [villa issue 3076](https://github.com/ScrollPrize/villa/issues/3076) lie outside the marked strip.
+  In the strip 0.5% is as dark as air and 5% is darker than halfway between air and papyrus. Without those the scores change by less than 0.005.
+
+Only our scores and the picture are here, not the marks themselves. All numbers: `scores/1447_marks.json`.
 
 **The 3D volume itself.** `predict_volume_follow.py` was run on a box of 896 x 768 x 768 voxels of PHerc. 0841 and the finished
 file was looked up along s1 (`check_volume.py`). AUC there is 0.881; reader-v3 with the sheet has 0.887 on the same pixels.
@@ -218,7 +250,7 @@ December scan, 24 voxels (0.2 mm) to one side of the sheet and then to the other
 
 - **We do not claim any letters.** `20250502183421` has strokes that look like writing, and `20250502185519` has a few. No papyrologist has looked at them.
 - Coming back in a second scan does not prove ink. Papyrus has texture, both scans show the same texture (their greys correlate at 0.92), and a reader that takes texture for ink does so twice.
-- The readers do not agree fully. reader-v3 and reader-v4 are close relatives (0.80). reader-v3 and ink_9um, trained by different people on partly the same labels, correlate at 0.26 to 0.58, 0.39 for the middle sheet.
+- The readers do not agree fully. reader-v3 and reader-v4 are close relatives (0.80). reader-v3 and ink_9um, trained by different people on partly the same labels, correlate at 0.26 to 0.58, 0.39 for the middle sheet. On the [hand-marked strip of w058](#results), another sheet of this scroll, reader-v3 scores 0.855, reader-v4 0.846 and ink_9um only 0.701. So trust ink_9um least.
 - `20250502180748` is dark over 60% of its area. That is far too much for writing.
 - Ten of the eleven lie in the innermost turns of the scroll. The sheets have holes, and at least one jumps: over 26% of their overlap `20250502184201` and `20250502184845` lie one layer apart, and on the rest they share a layer.
   That is so in the published files too. We corrected where the sheets lie, not how they were traced.
@@ -264,7 +296,8 @@ To repeat the test: `fetch_sheets.py`, `prepare_sheet.py s1 20260220213127-w00` 
 s3 `20260220214732-auto_grown_20260220144552896`), `predict_sheet_follow.py s1 follow`, then
 `score_sheet.py s1 pub_reader-v3 follow`. `check_reader.py` compares the rebuilt network with the published map.
 For the stos row, put [stos-25.57m-linear-fs4.pt](https://huggingface.co/scrollprize/stos) into `$INK3D_DATA` and run `predict_sheet.py s1 stos stos`.
-For PHerc. 1447: `prepare_open_sheet.py`, then `predict_sheet_follow.py` with the same name.
+For PHerc. 1447: `prepare_open_sheet.py`, then `predict_sheet_follow.py` with the same name. For the hand marks: download `w058/` of Youssef Nader's set,
+then `prepare_marks_1447.py FOLDER`, `predict_sheet_follow.py w058m follow` and `score_marks_1447.py`.
 
 `python -m unittest discover tests` checks the geometry on made-up layers in under a minute, without a scan or weights.
 
@@ -333,7 +366,7 @@ None of these is part of the method. Code for the training attempts is in `earli
   [training config](https://github.com/DomRusso2/reader-v3/blob/main/train_config.json); the labels its author made are in
   [reader-v2-labels](https://huggingface.co/datasets/domenicor046/reader-v2-labels), the other labels are the organisers'.
   It did not see PHerc. 0841 or PHerc. 1447, and the 3D ink prize rules list it as allowed. Its author did look at PHerc. 0841
-  while developing it, so that scroll is unseen in training but not untouched.
+  while developing it, and tested it on two marked strips of PHerc. 1447, so both scrolls are unseen in training but not untouched.
 - Settings were chosen while looking at one sheet of PHerc. 0814 and at s1 of PHerc. 0841, never at s2, s3 or PHerc. 1447. s2 and
   s3 were scored with three spacings along the way; the spacing was still picked on s1, although s2 does better with a denser one.
 - The attempts in `earlier/` trained on PHerc. 0139, 0814, 0009B, 0500P2, 0343P, 1667 and Paris 4, never on a 2027 Grand
@@ -347,4 +380,6 @@ None of these is part of the method. Code for the training attempts is in `earli
 - reader-v4 (Domenico Russo) and ink_9um (Vesuvius Challenge) are downloaded the same way when asked for.
 - Scans, meshes, labels and published readings: Vesuvius Challenge open data, CC BY-NC 4.0. Not copied here.
   `figures/` and the corrected sheets in `sheets1447/` are made from them and are shared under CC BY-NC 4.0 too.
+- Hand marks of w058 and the two v8-in readings: [Youssef Nader](https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces), CC BY-NC 4.0.
+  Not copied here, except as a small picture in `figures/1447_marks.png`, under the same licence.
 - Code and text were written with an AI model (Claude, by Anthropic), directed by the author.

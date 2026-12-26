@@ -1,0 +1,984 @@
+{
+ "area_cm2": 2.85,
+ "marked_as_ink": 0.243,
+ "letters": 7,
+ "squares_3mm": 49,
+ "all": {
+  "this method (3D, no sheet)": {
+   "auc": 0.8643,
+   "false_ink_at_80": 0.2482,
+   "auc95, letters": [
+    0.839,
+    0.897
+   ],
+   "false_ink95, letters": [
+    0.178,
+    0.315
+   ],
+   "auc95, 3 mm squares": [
+    0.832,
+    0.897
+   ],
+   "false_ink95, 3 mm squares": [
+    0.174,
+    0.316
+   ]
+  },
+  "reader-v3": {
+   "auc": 0.8547,
+   "false_ink_at_80": 0.2733,
+   "auc95, letters": [
+    0.829,
+    0.884
+   ],
+   "false_ink95, letters": [
+    0.188,
+    0.363
+   ],
+   "auc95, 3 mm squares": [
+    0.823,
+    0.89
+   ],
+   "false_ink95, 3 mm squares": [
+    0.179,
+    0.355
+   ],
+   "ours minus this, letters": [
+    0.0096,
+    -0.016,
+    0.032
+   ],
+   "ours minus this, 3 mm squares": [
+    0.0096,
+    -0.009,
+    0.029
+   ]
+  },
+  "argus-v3": {
+   "auc": 0.8531,
+   "false_ink_at_80": 0.2574,
+   "auc95, letters": [
+    0.798,
+    0.896
+   ],
+   "false_ink95, letters": [
+    0.157,
+    0.455
+   ],
+   "auc95, 3 mm squares": [
+    0.816,
+    0.892
+   ],
+   "false_ink95, 3 mm squares": [
+    0.161,
+    0.366
+   ],
+   "ours minus this, letters": [
+    0.0112,
+    -0.025,
+    0.06
+   ],
+   "ours minus this, 3 mm squares": [
+    0.0112,
+    -0.015,
+    0.04
+   ]
+  },
+  "reader-v4": {
+   "auc": 0.8456,
+   "false_ink_at_80": 0.2846,
+   "auc95, letters": [
+    0.811,
+    0.875
+   ],
+   "false_ink95, letters": [
+    0.22,
+    0.375
+   ],
+   "auc95, 3 mm squares": [
+    0.808,
+    0.883
+   ],
+   "false_ink95, 3 mm squares": [
+    0.203,
+    0.371
+   ],
+   "ours minus this, letters": [
+    0.0187,
+    0.002,
+    0.049
+   ],
+   "ours minus this, 3 mm squares": [
+    0.0187,
+    -0.001,
+    0.043
+   ]
+  },
+  "ink_9um": {
+   "auc": 0.7007,
+   "false_ink_at_80": 0.5792,
+   "auc95, letters": [
+    0.668,
+    0.733
+   ],
+   "false_ink95, letters": [
+    0.528,
+    0.629
+   ],
+   "auc95, 3 mm squares": [
+    0.661,
+    0.741
+   ],
+   "false_ink95, 3 mm squares": [
+    0.509,
+    0.642
+   ],
+   "ours minus this, letters": [
+    0.1636,
+    0.136,
+    0.199
+   ],
+   "ours minus this, 3 mm squares": [
+    0.1636,
+    0.131,
+    0.196
+   ]
+  },
+  "v8-in": {
+   "auc": 0.8621,
+   "false_ink_at_80": 0.2422,
+   "auc95, letters": [
+    0.844,
+    0.885
+   ],
+   "false_ink95, letters": [
+    0.196,
+    0.278
+   ],
+   "auc95, 3 mm squares": [
+    0.838,
+    0.889
+   ],
+   "false_ink95, 3 mm squares": [
+    0.187,
+    0.289
+   ],
+   "ours minus this, letters": [
+    0.0022,
+    -0.018,
+    0.03
+   ],
+   "ours minus this, 3 mm squares": [
+    0.0022,
+    -0.019,
+    0.023
+   ]
+  },
+  "v8-in tuned on w060 and w062": {
+   "auc": 0.8459,
+   "false_ink_at_80": 0.2713,
+   "auc95, letters": [
+    0.819,
+    0.88
+   ],
+   "false_ink95, letters": [
+    0.203,
+    0.323
+   ],
+   "auc95, 3 mm squares": [
+    0.82,
+    0.875
+   ],
+   "false_ink95, 3 mm squares": [
+    0.214,
+    0.32
+   ],
+   "ours minus this, letters": [
+    0.0184,
+    0.001,
+    0.037
+   ],
+   "ours minus this, 3 mm squares": [
+    0.0184,
+    -0.003,
+    0.038
+   ]
+  }
+ },
+ "off_the_papyrus": {
+  "as_written, below 50": {
+   "share": 0.0007,
+   "share_of_the_marked_ink": 0.0
+  },
+  "added later, below 59": {
+   "share": 0.0051,
+   "share_of_the_marked_ink": 0.0019
+  },
+  "added later, below 77": {
+   "share": 0.0537,
+   "share_of_the_marked_ink": 0.0574
+  },
+  "in_the_stretches_of_issue_3076": 0.0
+ },
+ "control_marks_moved": {
+  "mean": {
+   "3": {
+    "this method (3D, no sheet)": 0.508,
+    "reader-v3": 0.499
+   },
+   "5": {
+    "this method (3D, no sheet)": 0.514,
+    "reader-v3": 0.499
+   }
+  },
+  "each": {
+   "3 mm, 0 degrees": {
+    "this method (3D, no sheet)": 0.598,
+    "reader-v3": 0.584
+   },
+   "3 mm, 45 degrees": {
+    "this method (3D, no sheet)": 0.532,
+    "reader-v3": 0.554
+   },
+   "3 mm, 90 degrees": {
+    "this method (3D, no sheet)": 0.446,
+    "reader-v3": 0.452
+   },
+   "3 mm, 135 degrees": {
+    "this method (3D, no sheet)": 0.513,
+    "reader-v3": 0.474
+   },
+   "3 mm, 180 degrees": {
+    "this method (3D, no sheet)": 0.631,
+    "reader-v3": 0.617
+   },
+   "3 mm, 225 degrees": {
+    "this method (3D, no sheet)": 0.5,
+    "reader-v3": 0.486
+   },
+   "3 mm, 270 degrees": {
+    "this method (3D, no sheet)": 0.398,
+    "reader-v3": 0.384
+   },
+   "3 mm, 315 degrees": {
+    "this method (3D, no sheet)": 0.446,
+    "reader-v3": 0.439
+   },
+   "5 mm, 0 degrees": {
+    "this method (3D, no sheet)": 0.639,
+    "reader-v3": 0.623
+   },
+   "5 mm, 45 degrees": {
+    "this method (3D, no sheet)": 0.432,
+    "reader-v3": 0.466
+   },
+   "5 mm, 90 degrees": {
+    "this method (3D, no sheet)": 0.53,
+    "reader-v3": 0.487
+   },
+   "5 mm, 135 degrees": {
+    "this method (3D, no sheet)": 0.397,
+    "reader-v3": 0.426
+   },
+   "5 mm, 180 degrees": {
+    "this method (3D, no sheet)": 0.658,
+    "reader-v3": 0.633
+   },
+   "5 mm, 225 degrees": {
+    "this method (3D, no sheet)": 0.412,
+    "reader-v3": 0.406
+   },
+   "5 mm, 270 degrees": {
+    "this method (3D, no sheet)": 0.571,
+    "reader-v3": 0.529
+   },
+   "5 mm, 315 degrees": {
+    "this method (3D, no sheet)": 0.474,
+    "reader-v3": 0.426
+   }
+  }
+ },
+ "auc_by_depth_from_-4_to_4_voxels": [
+  0.855,
+  0.859,
+  0.861,
+  0.86,
+  0.857,
+  0.854,
+  0.848,
+  0.84,
+  0.827
+ ],
+ "per_letter_cm2x100_ours_reader-v3": {
+  "0": [
+   60.6,
+   0.828,
+   0.875
+  ],
+  "1": [
+   60.1,
+   0.838,
+   0.828
+  ],
+  "2": [
+   27.3,
+   0.935,
+   0.887
+  ],
+  "3": [
+   20.0,
+   0.807,
+   0.793
+  ],
+  "4": [
+   32.3,
+   0.934,
+   0.921
+  ],
+  "5": [
+   46.8,
+   0.863,
+   0.851
+  ],
+  "6": [
+   38.0,
+   0.903,
+   0.907
+  ]
+ },
+ "correlation_ours_reader-v3": 0.889,
+ "on_the_papyrus_only": {
+  "as_written, below 50": {
+   "this method (3D, no sheet)": {
+    "auc": 0.8643,
+    "false_ink_at_80": 0.2483,
+    "auc95, letters": [
+     0.839,
+     0.897
+    ],
+    "false_ink95, letters": [
+     0.178,
+     0.315
+    ],
+    "auc95, 3 mm squares": [
+     0.832,
+     0.897
+    ],
+    "false_ink95, 3 mm squares": [
+     0.174,
+     0.316
+    ]
+   },
+   "reader-v3": {
+    "auc": 0.8547,
+    "false_ink_at_80": 0.2735,
+    "auc95, letters": [
+     0.829,
+     0.883
+    ],
+    "false_ink95, letters": [
+     0.189,
+     0.363
+    ],
+    "auc95, 3 mm squares": [
+     0.823,
+     0.89
+    ],
+    "false_ink95, 3 mm squares": [
+     0.18,
+     0.355
+    ],
+    "ours minus this, letters": [
+     0.0096,
+     -0.016,
+     0.032
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0096,
+     -0.009,
+     0.029
+    ]
+   },
+   "argus-v3": {
+    "auc": 0.853,
+    "false_ink_at_80": 0.2576,
+    "auc95, letters": [
+     0.798,
+     0.896
+    ],
+    "false_ink95, letters": [
+     0.158,
+     0.455
+    ],
+    "auc95, 3 mm squares": [
+     0.816,
+     0.892
+    ],
+    "false_ink95, 3 mm squares": [
+     0.162,
+     0.366
+    ],
+    "ours minus this, letters": [
+     0.0113,
+     -0.025,
+     0.06
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0113,
+     -0.015,
+     0.04
+    ]
+   },
+   "reader-v4": {
+    "auc": 0.8456,
+    "false_ink_at_80": 0.2844,
+    "auc95, letters": [
+     0.811,
+     0.875
+    ],
+    "false_ink95, letters": [
+     0.219,
+     0.374
+    ],
+    "auc95, 3 mm squares": [
+     0.808,
+     0.883
+    ],
+    "false_ink95, 3 mm squares": [
+     0.203,
+     0.371
+    ],
+    "ours minus this, letters": [
+     0.0187,
+     0.002,
+     0.049
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0187,
+     -0.001,
+     0.043
+    ]
+   },
+   "ink_9um": {
+    "auc": 0.7006,
+    "false_ink_at_80": 0.5795,
+    "auc95, letters": [
+     0.668,
+     0.733
+    ],
+    "false_ink95, letters": [
+     0.528,
+     0.629
+    ],
+    "auc95, 3 mm squares": [
+     0.661,
+     0.741
+    ],
+    "false_ink95, 3 mm squares": [
+     0.509,
+     0.642
+    ],
+    "ours minus this, letters": [
+     0.1637,
+     0.136,
+     0.199
+    ],
+    "ours minus this, 3 mm squares": [
+     0.1637,
+     0.131,
+     0.196
+    ]
+   },
+   "v8-in": {
+    "auc": 0.862,
+    "false_ink_at_80": 0.2424,
+    "auc95, letters": [
+     0.844,
+     0.885
+    ],
+    "false_ink95, letters": [
+     0.196,
+     0.278
+    ],
+    "auc95, 3 mm squares": [
+     0.838,
+     0.889
+    ],
+    "false_ink95, 3 mm squares": [
+     0.187,
+     0.289
+    ],
+    "ours minus this, letters": [
+     0.0023,
+     -0.018,
+     0.03
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0023,
+     -0.019,
+     0.023
+    ]
+   },
+   "v8-in tuned on w060 and w062": {
+    "auc": 0.8458,
+    "false_ink_at_80": 0.2714,
+    "auc95, letters": [
+     0.819,
+     0.88
+    ],
+    "false_ink95, letters": [
+     0.204,
+     0.323
+    ],
+    "auc95, 3 mm squares": [
+     0.82,
+     0.875
+    ],
+    "false_ink95, 3 mm squares": [
+     0.214,
+     0.32
+    ],
+    "ours minus this, letters": [
+     0.0185,
+     0.001,
+     0.037
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0185,
+     -0.003,
+     0.038
+    ]
+   }
+  },
+  "added later, below 59": {
+   "this method (3D, no sheet)": {
+    "auc": 0.8641,
+    "false_ink_at_80": 0.2485,
+    "auc95, letters": [
+     0.838,
+     0.897
+    ],
+    "false_ink95, letters": [
+     0.178,
+     0.315
+    ],
+    "auc95, 3 mm squares": [
+     0.832,
+     0.897
+    ],
+    "false_ink95, 3 mm squares": [
+     0.174,
+     0.316
+    ]
+   },
+   "reader-v3": {
+    "auc": 0.8544,
+    "false_ink_at_80": 0.2741,
+    "auc95, letters": [
+     0.829,
+     0.883
+    ],
+    "false_ink95, letters": [
+     0.189,
+     0.363
+    ],
+    "auc95, 3 mm squares": [
+     0.822,
+     0.89
+    ],
+    "false_ink95, 3 mm squares": [
+     0.18,
+     0.356
+    ],
+    "ours minus this, letters": [
+     0.0097,
+     -0.016,
+     0.032
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0097,
+     -0.009,
+     0.029
+    ]
+   },
+   "argus-v3": {
+    "auc": 0.8528,
+    "false_ink_at_80": 0.2583,
+    "auc95, letters": [
+     0.798,
+     0.896
+    ],
+    "false_ink95, letters": [
+     0.159,
+     0.454
+    ],
+    "auc95, 3 mm squares": [
+     0.815,
+     0.892
+    ],
+    "false_ink95, 3 mm squares": [
+     0.162,
+     0.367
+    ],
+    "ours minus this, letters": [
+     0.0113,
+     -0.025,
+     0.06
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0113,
+     -0.015,
+     0.04
+    ]
+   },
+   "reader-v4": {
+    "auc": 0.8457,
+    "false_ink_at_80": 0.2842,
+    "auc95, letters": [
+     0.811,
+     0.876
+    ],
+    "false_ink95, letters": [
+     0.218,
+     0.374
+    ],
+    "auc95, 3 mm squares": [
+     0.808,
+     0.883
+    ],
+    "false_ink95, 3 mm squares": [
+     0.201,
+     0.371
+    ],
+    "ours minus this, letters": [
+     0.0184,
+     0.001,
+     0.049
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0184,
+     -0.001,
+     0.043
+    ]
+   },
+   "ink_9um": {
+    "auc": 0.6995,
+    "false_ink_at_80": 0.5814,
+    "auc95, letters": [
+     0.668,
+     0.731
+    ],
+    "false_ink95, letters": [
+     0.53,
+     0.631
+    ],
+    "auc95, 3 mm squares": [
+     0.659,
+     0.74
+    ],
+    "false_ink95, 3 mm squares": [
+     0.511,
+     0.645
+    ],
+    "ours minus this, letters": [
+     0.1646,
+     0.137,
+     0.2
+    ],
+    "ours minus this, 3 mm squares": [
+     0.1646,
+     0.132,
+     0.197
+    ]
+   },
+   "v8-in": {
+    "auc": 0.8614,
+    "false_ink_at_80": 0.2433,
+    "auc95, letters": [
+     0.844,
+     0.885
+    ],
+    "false_ink95, letters": [
+     0.198,
+     0.279
+    ],
+    "auc95, 3 mm squares": [
+     0.837,
+     0.889
+    ],
+    "false_ink95, 3 mm squares": [
+     0.188,
+     0.292
+    ],
+    "ours minus this, letters": [
+     0.0027,
+     -0.018,
+     0.03
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0027,
+     -0.018,
+     0.024
+    ]
+   },
+   "v8-in tuned on w060 and w062": {
+    "auc": 0.8454,
+    "false_ink_at_80": 0.2723,
+    "auc95, letters": [
+     0.819,
+     0.879
+    ],
+    "false_ink95, letters": [
+     0.205,
+     0.323
+    ],
+    "auc95, 3 mm squares": [
+     0.82,
+     0.875
+    ],
+    "false_ink95, 3 mm squares": [
+     0.214,
+     0.321
+    ],
+    "ours minus this, letters": [
+     0.0187,
+     0.001,
+     0.037
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0187,
+     -0.003,
+     0.038
+    ]
+   }
+  },
+  "added later, below 77": {
+   "this method (3D, no sheet)": {
+    "auc": 0.8683,
+    "false_ink_at_80": 0.2389,
+    "auc95, letters": [
+     0.843,
+     0.901
+    ],
+    "false_ink95, letters": [
+     0.173,
+     0.304
+    ],
+    "auc95, 3 mm squares": [
+     0.839,
+     0.899
+    ],
+    "false_ink95, 3 mm squares": [
+     0.166,
+     0.304
+    ]
+   },
+   "reader-v3": {
+    "auc": 0.8587,
+    "false_ink_at_80": 0.2613,
+    "auc95, letters": [
+     0.83,
+     0.889
+    ],
+    "false_ink95, letters": [
+     0.177,
+     0.36
+    ],
+    "auc95, 3 mm squares": [
+     0.826,
+     0.893
+    ],
+    "false_ink95, 3 mm squares": [
+     0.172,
+     0.351
+    ],
+    "ours minus this, letters": [
+     0.0096,
+     -0.017,
+     0.03
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0096,
+     -0.009,
+     0.03
+    ]
+   },
+   "argus-v3": {
+    "auc": 0.8577,
+    "false_ink_at_80": 0.2413,
+    "auc95, letters": [
+     0.803,
+     0.901
+    ],
+    "false_ink95, letters": [
+     0.146,
+     0.454
+    ],
+    "auc95, 3 mm squares": [
+     0.82,
+     0.896
+    ],
+    "false_ink95, 3 mm squares": [
+     0.152,
+     0.361
+    ],
+    "ours minus this, letters": [
+     0.0106,
+     -0.026,
+     0.059
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0106,
+     -0.016,
+     0.039
+    ]
+   },
+   "reader-v4": {
+    "auc": 0.8495,
+    "false_ink_at_80": 0.2733,
+    "auc95, letters": [
+     0.814,
+     0.877
+    ],
+    "false_ink95, letters": [
+     0.214,
+     0.369
+    ],
+    "auc95, 3 mm squares": [
+     0.812,
+     0.886
+    ],
+    "false_ink95, 3 mm squares": [
+     0.195,
+     0.358
+    ],
+    "ours minus this, letters": [
+     0.0188,
+     0.002,
+     0.049
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0188,
+     -0.001,
+     0.043
+    ]
+   },
+   "ink_9um": {
+    "auc": 0.7021,
+    "false_ink_at_80": 0.5758,
+    "auc95, letters": [
+     0.669,
+     0.732
+    ],
+    "false_ink95, letters": [
+     0.526,
+     0.63
+    ],
+    "auc95, 3 mm squares": [
+     0.664,
+     0.741
+    ],
+    "false_ink95, 3 mm squares": [
+     0.507,
+     0.637
+    ],
+    "ours minus this, letters": [
+     0.1662,
+     0.134,
+     0.204
+    ],
+    "ours minus this, 3 mm squares": [
+     0.1662,
+     0.134,
+     0.198
+    ]
+   },
+   "v8-in": {
+    "auc": 0.8628,
+    "false_ink_at_80": 0.2404,
+    "auc95, letters": [
+     0.846,
+     0.886
+    ],
+    "false_ink95, letters": [
+     0.194,
+     0.279
+    ],
+    "auc95, 3 mm squares": [
+     0.839,
+     0.889
+    ],
+    "false_ink95, 3 mm squares": [
+     0.186,
+     0.29
+    ],
+    "ours minus this, letters": [
+     0.0055,
+     -0.015,
+     0.032
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0055,
+     -0.015,
+     0.026
+    ]
+   },
+   "v8-in tuned on w060 and w062": {
+    "auc": 0.8472,
+    "false_ink_at_80": 0.2687,
+    "auc95, letters": [
+     0.823,
+     0.88
+    ],
+    "false_ink95, letters": [
+     0.206,
+     0.317
+    ],
+    "auc95, 3 mm squares": [
+     0.822,
+     0.877
+    ],
+    "false_ink95, 3 mm squares": [
+     0.211,
+     0.318
+    ],
+    "ours minus this, letters": [
+     0.0211,
+     0.003,
+     0.039
+    ],
+    "ours minus this, 3 mm squares": [
+     0.0211,
+     0.001,
+     0.039
+    ]
+   }
+  }
+ },
+ "added_later_blurred_maps": {
+  "0 um": {
+   "this method (3D, no sheet)": 0.8643,
+   "reader-v3": 0.8547
+  },
+  "50 um": {
+   "this method (3D, no sheet)": 0.8663,
+   "reader-v3": 0.8581
+  },
+  "100 um": {
+   "this method (3D, no sheet)": 0.869,
+   "reader-v3": 0.8614
+  },
+  "150 um": {
+   "this method (3D, no sheet)": 0.87,
+   "reader-v3": 0.8623
+  },
+  "200 um": {
+   "this method (3D, no sheet)": 0.8692,
+   "reader-v3": 0.8612
+  },
+  "300 um": {
+   "this method (3D, no sheet)": 0.8629,
+   "reader-v3": 0.8543
+  }
+ }
+}

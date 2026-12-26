@@ -43,3 +43,16 @@ partly measures where on the sheet the text is, not the letters.
 brightness within 3 voxels of the sheet, averaged over 0.3 mm, is below half of the sheet's median. Scores are given with and without both.
 
 **Whatever comes out is published in the README, good or bad.**
+
+---
+
+## Changes and additions after the marks were opened (Dec 25, 2026, 11 PM)
+
+Everything above this line is as it was committed before the download (commit fb23477).
+
+1. **The second table fell away.** The marks do not reach the 9 x 9 mm window published before.
+2. **The rule for "off the papyrus" was wrong.** Air in this scan is about 55% as bright as the sheet, so "below half" can hardly happen, not
+   even in the known hole of issue 3076. Two limits were added: 60% of the sheet's median, and halfway between hole and sheet.
+3. **Added:** both maps blurred by the same amounts, to see whether our score only comes from a smoother map. It does not.
+4. The strokes make 7 groups, not single letters: some letters touch.
+5. The author of reader-v3 gives 0.850 for this sheet alone. We saw that number only after writing the method.
