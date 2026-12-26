@@ -233,6 +233,18 @@ def patches(points, sheet, wide=350.0):
     return out
 
 
+def _pick_patches(points, sheet, per, rng):
+    """Like _pick. On a large sheet the points come from some of its patches only, so that every patch still has enough of them."""
+    out = []
+    for s in np.unique(sheet):
+        i = np.flatnonzero(sheet == s)
+        p = patches(points[i], sheet[i])
+        if p.max() >= per // 8:
+            i = i[np.isin(p, rng.choice(p.max() + 1, per // 40, False))]
+        out.append(rng.choice(i, min(per, len(i)), False))
+    return np.concatenate(out)
+
+
 def offsets(c, t, side, patch, reach=24):
     """How far each patch is from its layer along its normal, and how clear that is. side: which way the normals point, one per sheet."""
     h, m = t.at(c.points[:, 0]), None
@@ -251,7 +263,7 @@ def offsets(c, t, side, patch, reach=24):
 def by_patches(scan, t, points, normals, sheet, heights, per=800, half=44, rounds=12, stiff=0.02, seed=0, say=print):
     """One transform for each of `heights` (in the sheets' own voxels), mixed in between, through all sheets at once."""
     rng = np.random.default_rng(seed)
-    i = _pick(sheet, per, rng)
+    i = _pick_patches(points, sheet, per, rng)
     c = Cubes(scan, t, points[i], normals[i], sheet[i], half)
     patch = patches(c.points, c.sheet)
     start = Transform(heights, t.at(np.asarray(heights, float)))

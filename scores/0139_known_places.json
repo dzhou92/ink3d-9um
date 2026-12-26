@@ -1,0 +1,20 @@
+{
+ "about": "scripts/check_placing.py on three published sheets of PHerc. 0139 in scan 20250728140407: moved away on purpose, then placed by place_sheets.py. Distances to the true place in voxels, across the sheet (middle, 90%) and along it (middle).",
+ "sheets": {
+  "20260302000001-on-20250728140407-9.362um-t2.tifxyz": {
+   "across_middle": 0.96,
+   "across_90": 1.82,
+   "along_middle": 2.05
+  },
+  "20260316000000-on-20250728140407-9.362um-t2.tifxyz": {
+   "across_middle": 1.06,
+   "across_90": 2.66,
+   "along_middle": 2.24
+  },
+  "20260206000001-on-20250728140407-9.362um-t2.tifxyz": {
+   "across_middle": 1.26,
+   "across_90": 3.05,
+   "along_middle": 2.64
+  }
+ }
+}

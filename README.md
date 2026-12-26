@@ -144,6 +144,9 @@ other points puts 90% of every sheet within 1.3 voxels of the first. The stricte
 Fitted without any help, ten of the eleven find the same place, though for some the next layer looks almost as good. `20250502182456` alone would prefer the next layer: its own is thin, with a gap on both sides. The others hold it:
 in the published coordinates it lies one layer away from `20250502184845`, and it still does.
 
+**A test with a known answer.** We took three well-traced sheets of another scroll, PHerc. 0139, and moved them away on purpose: turned by 137 degrees, put upside down, shrunk to 0.92, and bent by 10 voxels. The tool saw only
+the moved copies. It brought all three back to the right layer: half of each sheet within 1.0 to 1.3 voxels of the true place across the sheet, and 90% within 1.8 to 3.1 (`scripts/check_placing.py`, `scores/0139_known_places.json`).
+
 ![A slice of PHerc. 1447 with the sheets as published, and after the correction](figures/1447_moved.jpg)
 
 **Ready to use:** `sheets1447/may` holds the eleven sheets for scan `20250521151220` (made May 2025, 8.64 µm), and `sheets1447/dec` for scan `20261223111419`
@@ -202,6 +205,7 @@ December scan, 24 voxels (0.2 mm) to one side of the sheet and then to the other
 
 ```
 python scripts/place_sheets.py SCAN OUT.json MESH [MESH ...]        # sheets that lie wrong: find where they belong
+python scripts/check_placing.py SCAN FOLDER MESH [MESH ...]         # the test with a known answer
 python scripts/move_sheets_1447.py OUT_FOLDER                       # the eleven published sheets, corrected for the May scan
 python scripts/match_two_scans.py SCAN_A SCAN_B OUT.json --bands 12 # where each point of one scan lies in another
 python scripts/match_two_scans.py --move OUT.json MESH NEW_MESH     # carry a sheet over
@@ -209,7 +213,7 @@ python scripts/read_traced_sheet.py SCAN MESH OUT --reader reader-v3 reader-v4 i
 python scripts/compare_readings.py FOLDER_A FOLDER_B                # how alike two readings are
 ```
 
-`match_two_scans.py` was tested on PHerc. 1447 and 0125, `place_sheets.py` on PHerc. 1447. The transform of the eleven and its checks are in `scores/1447_moves.json`, all numbers above in `scores/1447_two_scans.json`. Set up first as in [Run it](#run-it).
+`match_two_scans.py` was tested on PHerc. 1447 and 0125, `place_sheets.py` on PHerc. 1447 and 0139. It needs about 11 GB on the graphics card. The transform of the eleven and its checks are in `scores/1447_moves.json`, all numbers above in `scores/1447_two_scans.json`. Set up first as in [Run it](#run-it).
 The two scans above are `PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr` and `PHerc1447/volumes/20261223111419-8.139um-1.6m-99keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr`. The packed `.vcd3d.zarr` scans are read directly.
 For example, one sheet read in the December scan:
 
